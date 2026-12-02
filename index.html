@@ -1,502 +1,704 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>The Fix-It Crew: Lever Workshop</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
-    <style>
-        body {
-            font-family: 'Nunito', sans-serif;
-            touch-action: pan-y; /* Prevent horizontal swipe navigation on mobile */
-            overflow-x: hidden;
-        }
-        h1, h2, h3, .chunky-text {
-            font-family: 'Fredoka One', cursive;
-        }
-        
-        /* The Beam and Tipping Animation */
-        #beam-wrapper {
-            transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1); /* Bouncy physics feel */
-        }
-        
-        /* Draggable Fulcrum Touch Target */
-        #fulcrum-touch-target {
-            touch-action: none; /* Crucial for custom touch drag */
-        }
-        
-        /* 3D Button Push Effect */
-        .btn-3d {
-            transition: all 0.1s;
-        }
-        .btn-3d:active {
-            transform: translateY(4px);
-            border-bottom-width: 0px !important;
-            margin-top: 4px;
-        }
-
-        /* Diagonal stripes for effort zone */
-        .stripes {
-            background-image: repeating-linear-gradient(
-                45deg,
-                rgba(255, 255, 255, 0.2),
-                rgba(255, 255, 255, 0.2) 10px,
-                transparent 10px,
-                transparent 20px
-            );
-        }
-
-        /* Checkered flag styling for goals */
-        .scientst-panel {
-            box-shadow: inset 0 0 15px rgba(0,0,0,0.5);
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LEGO® Technic Lever Lab: Seesaw Physics</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    html, body {
+      height: 100dvh;
+      width: 100%;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      background-color: #090e1a;
+      color: #f8fafc;
+      user-select: none;
+    }
+    button, label[for], input[type="range"] { cursor: pointer; }
+    button:disabled { cursor: not-allowed; }
+    :focus-visible { outline: 2px solid #f8fafc; outline-offset: 2px; }
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 9999px;
+      background: #1e293b;
+      border: 1px solid #64748b;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 9999px;
+      background: #f8fafc;
+      border: 2px solid #0f172a;
+      margin-top: -7px;
+    }
+    @media (pointer: coarse) {
+      button { min-height: 44px; }
+      input[type="range"] { min-height: 44px; }
+      input[type="range"]::-webkit-slider-thumb { width: 26px; height: 26px; margin-top: -11px; }
+    }
+  </style>
 </head>
-<body class="bg-gray-100 min-h-screen flex flex-col selection:bg-transparent">
+<body class="flex flex-col h-[100dvh] w-full overflow-hidden font-sans antialiased">
+  <noscript><p class="p-4 text-slate-100">This simulator needs JavaScript. Turn it on for this page and reload.</p></noscript>
 
-    <!-- Game Container -->
-    <div id="app" class="flex-1 flex flex-col relative transition-colors duration-500">
-        
-        <!-- Header -->
-        <header class="p-4 flex justify-between items-center bg-white/20 backdrop-blur-md shadow-sm z-20">
-            <div class="flex items-center gap-3">
-                <div class="w-12 h-12 bg-yellow-400 rounded-full flex items-center justify-center text-2xl shadow-md border-2 border-white">
-                    🤖
-                </div>
-                <div>
-                    <h1 class="text-xl text-white drop-shadow-md">Fix-It Crew</h1>
-                    <p id="theme-name" class="text-sm font-bold text-yellow-300 drop-shadow-sm">Sector 1</p>
-                </div>
-            </div>
-            
-            <!-- Scientist Mode Toggle -->
-            <div class="flex items-center gap-2 bg-white/30 px-3 py-2 rounded-xl backdrop-blur-sm border border-white/40 shadow-sm">
-                <span class="text-white font-bold text-sm">💡 Scientist Mode</span>
-                <button id="toggle-scientist" class="w-12 h-6 bg-gray-400 rounded-full relative transition-colors duration-300">
-                    <div id="toggle-knob" class="w-5 h-5 bg-white rounded-full absolute top-0.5 left-0.5 transition-transform duration-300 shadow-sm"></div>
-                </button>
-            </div>
-        </header>
-
-        <!-- Mission Briefing -->
-        <div class="px-4 mt-6 z-10 max-w-2xl mx-auto w-full">
-            <div class="bg-white rounded-2xl p-4 shadow-xl border-4 border-white/50 relative overflow-hidden">
-                <div class="absolute -right-4 -top-4 text-6xl opacity-20">📋</div>
-                <h2 id="goal-title" class="text-2xl text-gray-800 mb-1 chunky-text">Job 1</h2>
-                <p id="goal-text" class="text-gray-600 font-bold text-lg"></p>
-            </div>
-        </div>
-
-        <!-- Scientist Math Panel (Hidden by default) -->
-        <div id="scientist-panel" class="hidden px-4 mt-4 z-10 max-w-2xl mx-auto w-full transition-all">
-            <div class="bg-gray-900 rounded-xl p-4 border-4 border-gray-700 scientst-panel text-green-400 font-mono text-sm md:text-base grid grid-cols-2 gap-4">
-                <div class="flex flex-col items-center bg-black/40 p-2 rounded-lg">
-                    <span class="text-gray-400 mb-1 text-xs uppercase tracking-wider">Load Torque</span>
-                    <span id="math-load" class="font-bold text-lg text-fuchsia-400">4 × 3 = 12</span>
-                </div>
-                <div class="flex flex-col items-center bg-black/40 p-2 rounded-lg">
-                    <span class="text-gray-400 mb-1 text-xs uppercase tracking-wider">Effort Torque</span>
-                    <span id="math-effort" class="font-bold text-lg text-emerald-400">2 × 4 = 8</span>
-                </div>
-                <div class="col-span-2 text-center text-xs text-gray-300 border-t border-gray-700 pt-2">
-                    Rule: <span class="text-white">Effort Torque</span> must be <span id="math-rule-word" class="text-yellow-400">Equal to</span> <span class="text-white">Load Torque</span>
-                </div>
-            </div>
-        </div>
-
-        <!-- Main Physics Stage -->
-        <div class="flex-1 flex flex-col justify-end pb-8 relative mt-12 mx-auto w-full max-w-4xl px-4 touch-none" id="stage-area">
-            
-            <!-- Machine Container -->
-            <div class="relative w-full h-48 sm:h-64 mt-auto">
-                
-                <!-- Fulcrum Target Area (Draggable) -->
-                <!-- We separate the touch target from the visual so it's easier to grab -->
-                <div id="fulcrum-touch-target" class="absolute bottom-0 w-24 h-24 z-30 cursor-grab flex justify-center items-end" style="left: 50%; transform: translateX(-50%);">
-                    <!-- Visual Fulcrum (Triangle) -->
-                    <div class="w-0 h-0 border-l-[30px] border-l-transparent border-r-[30px] border-r-transparent border-b-[50px] border-b-yellow-400 drop-shadow-xl relative">
-                        <!-- Triangle inner details -->
-                        <div class="absolute top-[10px] -left-[10px] w-0 h-0 border-l-[10px] border-l-transparent border-r-[10px] border-r-transparent border-b-[15px] border-b-yellow-300"></div>
-                        <div class="absolute top-[35px] -left-[4px] w-2 h-2 bg-yellow-600 rounded-full"></div>
-                    </div>
-                </div>
-
-                <!-- The Beam Wrapper (Pivots from the exact center of the fulcrum tip) -->
-                <!-- Set bottom to match the height of the fulcrum (50px) -->
-                <div id="beam-wrapper" class="absolute bottom-[50px] w-full h-8 z-20" style="transform-origin: 50% 100%;">
-                    <!-- Actual Beam Visual -->
-                    <div id="beam-visual" class="w-full h-full rounded-md shadow-lg relative flex items-center border-b-4 border-black/20">
-                        <!-- Notches Container -->
-                        <div class="absolute w-full h-full flex justify-between px-[2px] items-end pb-1">
-                            <!-- 11 Notches (0 to 10) injected via JS -->
-                        </div>
-
-                        <!-- Load Container (Left side usually) -->
-                        <div id="load-container" class="absolute bottom-full mb-1 flex flex-col items-center justify-end" style="left: 10%; transform: translateX(-50%);">
-                            <!-- Load Weight Visual injected via JS -->
-                        </div>
-
-                        <!-- Effort Container (Right side usually) -->
-                        <div id="effort-container" class="absolute bottom-full mb-1 flex flex-col items-center justify-end" style="left: 90%; transform: translateX(-50%);">
-                            <!-- Effort Visual injected via JS -->
-                        </div>
-                    </div>
-                </div>
-                
-                <!-- Base Ground Line -->
-                <div class="absolute bottom-0 w-full h-3 bg-black/20 rounded-full blur-[2px]"></div>
-            </div>
-        </div>
-
-        <!-- Controls -->
-        <div class="p-6 pb-10 flex justify-center bg-gradient-to-t from-black/20 to-transparent z-20">
-            <button id="push-btn" class="btn-3d chunky-text text-3xl px-12 py-5 bg-red-500 text-white rounded-3xl border-b-[8px] border-red-700 shadow-2xl active:bg-red-400 tracking-wider">
-                PUSH!
-            </button>
-        </div>
-
-        <!-- Overlays / Modals -->
-        <div id="modal-overlay" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden opacity-0 transition-opacity duration-300">
-            <div class="bg-white rounded-3xl p-8 max-w-sm w-full text-center shadow-2xl border-8 border-yellow-400 transform scale-95 transition-transform duration-300" id="modal-box">
-                <h2 id="modal-title" class="text-4xl chunky-text mb-4 text-green-500">Success!</h2>
-                <p id="modal-text" class="text-gray-600 font-bold text-lg mb-8">You found the perfect mechanical advantage!</p>
-                <button id="modal-btn" class="btn-3d w-full chunky-text text-2xl py-4 bg-yellow-400 text-yellow-900 rounded-2xl border-b-[6px] border-yellow-600 shadow-lg">
-                    Next Job 🚀
-                </button>
-            </div>
-        </div>
-
+  <!-- Top Header -->
+  <header class="shrink-0 border-b border-slate-800 bg-slate-950 px-4 py-2 flex items-center justify-between gap-4 z-30">
+    <div class="flex items-center gap-3">
+      <h1 class="text-base font-semibold text-white">LEGO® Technic Lever Lab</h1>
+      <span id="level-badge" class="px-2.5 py-0.5 rounded-md text-xs font-mono font-semibold bg-slate-900 border border-slate-700 text-sky-300">
+        Level 1 / 4
+      </span>
+      <span id="score-badge" class="hidden sm:inline-block px-2.5 py-0.5 rounded-md text-xs font-mono font-semibold bg-slate-900 border border-slate-700 text-emerald-300">
+        Goals: 0
+      </span>
     </div>
 
-    <script>
-        // --- 1. Level Data (JSON Architecture) ---
-        const levelData = [
-            {
-                id: 1,
-                themeName: "Scrapyard",
-                bgClass: "bg-orange-800", // Darker background for contrast
-                beamClass: "bg-gray-400",
-                blockClass: "bg-gray-800", // Heavy iron blocks
-                effortClass: "bg-yellow-400",
-                goalTitle: "Job 1: Balance the Load",
-                goalText: "Move the fulcrum (triangle) so the 4 blocks of scrap balance perfectly with your 4 blocks of push power.",
-                goalType: "balance",
-                loadWeight: 4,
-                loadPos: 1,  // Notch 1
-                effortPower: 4,
-                effortPos: 9,  // Notch 9
-                initialFulcrum: 2
-            },
-            {
-                id: 2,
-                themeName: "Crystal Mines",
-                bgClass: "bg-indigo-950",
-                beamClass: "bg-cyan-800",
-                blockClass: "bg-fuchsia-500", // Glowing crystals
-                effortClass: "bg-emerald-400",
-                goalTitle: "Job 2: Lift the Crystal",
-                goalText: "You only have 2 blocks of push power. Can you figure out how to lift the 8-block crystal? Tip: Distance gives you strength!",
-                goalType: "lift",
-                loadWeight: 8,
-                loadPos: 1,
-                effortPower: 2,
-                effortPos: 9,
-                initialFulcrum: 6
-            }
-        ];
+    <div class="flex items-center gap-2">
+      <button type="button" id="btn-next-level" class="hidden px-3 py-1.5 rounded-md text-sm font-semibold bg-emerald-500 hover:bg-emerald-400 text-slate-950">
+        Next Level →
+      </button>
+      <button type="button" id="btn-reset-top" class="px-3 py-1.5 rounded-md text-sm font-semibold text-slate-100 border border-slate-600 hover:bg-slate-800">
+        Reset
+      </button>
+    </div>
+  </header>
 
-        // --- 2. State Variables ---
-        let currentLevelIndex = 0;
-        let fulcrumPos = 5; // 0 to 10 (representing percentages 0% to 100%)
-        let isScientistMode = false;
-        let isLocked = false; // Locks interaction during animation
+  <!-- Main Workspace -->
+  <div class="flex-1 min-h-0 flex flex-col md:flex-row overflow-hidden">
 
-        // --- 3. DOM Elements ---
-        const appEl = document.getElementById('app');
-        const themeNameEl = document.getElementById('theme-name');
-        const goalTitleEl = document.getElementById('goal-title');
-        const goalTextEl = document.getElementById('goal-text');
-        
-        const beamWrapper = document.getElementById('beam-wrapper');
-        const beamVisual = document.getElementById('beam-visual');
-        const fulcrumTouchTarget = document.getElementById('fulcrum-touch-target');
-        const loadContainer = document.getElementById('load-container');
-        const effortContainer = document.getElementById('effort-container');
-        
-        const pushBtn = document.getElementById('push-btn');
-        const toggleScientistBtn = document.getElementById('toggle-scientist');
-        const toggleKnob = document.getElementById('toggle-knob');
-        const scientistPanel = document.getElementById('scientist-panel');
-        
-        // Modal elements
-        const modalOverlay = document.getElementById('modal-overlay');
-        const modalBox = document.getElementById('modal-box');
-        const modalTitle = document.getElementById('modal-title');
-        const modalText = document.getElementById('modal-text');
-        const modalBtn = document.getElementById('modal-btn');
+    <!-- Left: Blueprint Canvas -->
+    <main class="flex-1 min-w-0 min-h-[220px] md:min-h-0 flex flex-col bg-[#0b1120]">
+      <div class="shrink-0 px-4 py-1.5 border-b border-slate-800 flex items-center justify-between gap-4 text-xs text-slate-300">
+        <div class="flex items-center gap-3 min-w-0">
+          <span class="text-sm font-semibold text-white">Seesaw Launch</span>
+          <span class="hidden md:inline text-slate-400 truncate">Drag the fulcrum on the beam or use the slider, then drop the counterweight</span>
+        </div>
+        <div class="flex items-center gap-3 text-slate-400 shrink-0">
+          <span>1 stud = 8 mm</span>
+          <span class="font-mono tabular-nums text-amber-300">Load: 400g</span>
+        </div>
+      </div>
 
-        // --- 4. Initialization and Rendering ---
-        function initApp() {
-            setupEventListeners();
-            loadLevel(0);
+      <div id="canvas-container" class="flex-1 min-h-0 relative w-full">
+        <canvas id="simCanvas" class="block w-full h-full"></canvas>
+
+        <!-- On-Canvas Status Banner -->
+        <div id="status-banner" role="status" class="hidden absolute top-3 left-1/2 -translate-x-1/2 z-20 px-4 py-2 rounded-md border text-sm font-mono font-bold tracking-wide shadow-lg pointer-events-none"></div>
+      </div>
+    </main>
+
+    <!-- Right: Controls & Readout Sidebar -->
+    <aside aria-label="Controls and readout" class="w-full md:w-[320px] shrink-0 border-t md:border-t-0 md:border-l border-slate-800 bg-slate-950 px-4 py-3 flex flex-col justify-between gap-3 overflow-y-auto max-h-[42dvh] md:max-h-none">
+
+      <div class="flex flex-col gap-3">
+        <!-- Fulcrum Position Control -->
+        <section aria-labelledby="h-fulcrum" class="flex flex-col gap-1.5">
+          <div class="flex items-baseline justify-between">
+            <h2 id="h-fulcrum" class="text-sm font-semibold text-slate-100">Fulcrum Position</h2>
+            <output id="fulcrum-badge" for="fulcrum-slider" class="font-mono text-sm font-semibold tabular-nums text-slate-200">0 studs</output>
+          </div>
+          <input id="fulcrum-slider" type="range" min="-4" max="4" step="1" value="0" aria-labelledby="h-fulcrum" class="w-full" />
+          <div class="flex justify-between text-xs font-mono tabular-nums">
+            <span class="text-amber-300">Load Arm: <strong id="load-arm-val">6</strong>s</span>
+            <span class="text-sky-300">Effort Arm: <strong id="effort-arm-val">6</strong>s</span>
+          </div>
+        </section>
+
+        <!-- Counterweight Mass Control -->
+        <section aria-labelledby="h-mass" class="border-t border-slate-800 pt-3 flex flex-col gap-1.5">
+          <div class="flex items-baseline justify-between">
+            <h2 id="h-mass" class="text-sm font-semibold text-slate-100">Counterweight Mass</h2>
+            <output id="mass-badge" for="mass-slider" class="font-mono text-sm font-semibold tabular-nums text-sky-300">500 g</output>
+          </div>
+          <input id="mass-slider" type="range" min="100" max="1000" step="50" value="500" aria-labelledby="h-mass" class="w-full" />
+          <div class="flex justify-between text-xs text-slate-400">
+            <span>100g (Light)</span>
+            <span>1000g (Heavy)</span>
+          </div>
+        </section>
+
+        <!-- Primary Action Buttons -->
+        <div class="border-t border-slate-800 pt-3 grid grid-cols-3 gap-2">
+          <button type="button" id="btn-drop" class="col-span-2 py-2 px-3 rounded-md font-semibold text-sm bg-sky-400 hover:bg-sky-300 text-slate-950 transition-colors">
+            Drop Counterweight
+          </button>
+          <button type="button" id="btn-reset-side" class="py-2 px-2 rounded-md font-semibold text-sm text-slate-100 border border-slate-600 hover:bg-slate-800">
+            Reset
+          </button>
+        </div>
+
+        <!-- Readout Section -->
+        <section aria-labelledby="h-read" class="border-t border-slate-800 pt-3 flex flex-col gap-2">
+          <h2 id="h-read" class="text-sm font-semibold text-slate-100">Telemetry Readout</h2>
+          <dl class="flex flex-col gap-1.5 text-sm">
+            <div class="flex items-baseline justify-between">
+              <dt class="text-slate-400">Load Mass</dt>
+              <dd class="font-mono font-semibold tabular-nums text-amber-300">400 g</dd>
+            </div>
+            <div class="flex items-baseline justify-between">
+              <dt class="text-slate-400">Load Torque</dt>
+              <dd id="readout-load-torque" class="font-mono font-semibold tabular-nums text-amber-300">2400 g·s</dd>
+            </div>
+            <div class="flex items-baseline justify-between">
+              <dt class="text-slate-400">Effort Torque</dt>
+              <dd id="readout-effort-torque" class="font-mono font-semibold tabular-nums text-sky-300">3000 g·s</dd>
+            </div>
+            <div class="flex items-baseline justify-between">
+              <dt class="text-slate-400">Mech. Advantage</dt>
+              <dd id="readout-ma" class="font-mono font-semibold tabular-nums text-slate-100">1.00×</dd>
+            </div>
+            <div class="flex items-baseline justify-between">
+              <dt class="text-slate-400">Status</dt>
+              <dd id="readout-status" class="font-mono font-semibold text-slate-300">Ready</dd>
+            </div>
+          </dl>
+        </section>
+      </div>
+
+      <!-- Educational Hint -->
+      <p class="border-t border-slate-800 pt-2.5 text-xs leading-snug text-slate-400">
+        <strong class="text-slate-200">Lever Principle:</strong> Torque = Mass × Arm. Move the fulcrum closer to the load or increase counterweight mass to launch higher!
+      </p>
+    </aside>
+  </div>
+
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <script>
+    /**
+     * LEGO® Technic Lever Lab
+     * Seesaw Physics & Target Launch Game
+     */
+
+    // =========================================================================
+    // 1. CONSTANTS & LEVELS
+    // =========================================================================
+    const LOAD_MASS = 400; // grams (fixed)
+    const BEAM_HALF_STUDS = 6; // Beam spans from -6 to +6 studs (12 studs total)
+    const GRAVITY = 980; // px/s^2
+
+    // Target heights in studs above the resting beam level
+    const LEVELS = [
+      { level: 1, name: 'Low Basket',       targetStudsUp: 3.2, toleranceStuds: 0.75 },
+      { level: 2, name: 'Medium Platform',  targetStudsUp: 4.8, toleranceStuds: 0.70 },
+      { level: 3, name: 'High Hoop',        targetStudsUp: 6.4, toleranceStuds: 0.65 },
+      { level: 4, name: 'Precision Target', targetStudsUp: 7.5, toleranceStuds: 0.55 },
+    ];
+
+    // =========================================================================
+    // 2. APPLICATION STATE
+    // =========================================================================
+    const state = {
+      levelIdx: 0,
+      goalsHit: 0,
+
+      // Setup parameters
+      fulcrumStuds: 0, // -4 to +4
+      counterweightMass: 500, // 100 to 1000g
+
+      // Simulation phase: 'ready' | 'dropping' | 'launched' | 'result'
+      phase: 'ready',
+      outcome: null, // null | 'weak' | 'strong' | 'goal'
+
+      // Physics state
+      beamAngle: 0, // radians (positive = right side down, left side up)
+      cwDropOffsetStuds: 3.5, // starts above right end, falls to 0
+      cwDropVel: 0,
+
+      loadYOffset: 0, // px above resting position (negative = up)
+      loadVelY: 0,
+      loadPeakStudsUp: 0,
+
+      draggingFulcrum: false,
+      lastTime: performance.now(),
+    };
+
+    // =========================================================================
+    // 3. DOM REFERENCES
+    // =========================================================================
+    const canvas = document.getElementById('simCanvas');
+    const ctx = canvas.getContext('2d');
+    const canvasContainer = document.getElementById('canvas-container');
+
+    const fulcrumSlider = document.getElementById('fulcrum-slider');
+    const fulcrumBadge = document.getElementById('fulcrum-badge');
+    const loadArmVal = document.getElementById('load-arm-val');
+    const effortArmVal = document.getElementById('effort-arm-val');
+
+    const massSlider = document.getElementById('mass-slider');
+    const massBadge = document.getElementById('mass-badge');
+
+    const btnDrop = document.getElementById('btn-drop');
+    const btnResetTop = document.getElementById('btn-reset-top');
+    const btnResetSide = document.getElementById('btn-reset-side');
+    const btnNextLevel = document.getElementById('btn-next-level');
+
+    const levelBadge = document.getElementById('level-badge');
+    const scoreBadge = document.getElementById('score-badge');
+    const statusBanner = document.getElementById('status-banner');
+
+    const readoutLoadTorque = document.getElementById('readout-load-torque');
+    const readoutEffortTorque = document.getElementById('readout-effort-torque');
+    const readoutMa = document.getElementById('readout-ma');
+    const readoutStatus = document.getElementById('readout-status');
+
+    // =========================================================================
+    // 4. CANVAS SIZING & COORDINATES
+    // =========================================================================
+    let width = 800;
+    let height = 500;
+    let studPx = 36;
+
+    function resizeCanvas() {
+      const rect = canvasContainer.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      width = rect.width;
+      height = rect.height;
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      studPx = Math.max(22, Math.min(42, Math.min(width / 16, height / 11.5)));
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function getOrigin() {
+      return {
+        x: width / 2,
+        y: height * 0.76, // Seesaw sits near bottom so load has plenty of vertical launch room
+      };
+    }
+
+    // =========================================================================
+    // 5. PHYSICS & TELEMETRY
+    // =========================================================================
+    function getArms() {
+      const loadArm = BEAM_HALF_STUDS + state.fulcrumStuds;
+      const effortArm = BEAM_HALF_STUDS - state.fulcrumStuds;
+      return { loadArm, effortArm };
+    }
+
+    function updateReadout() {
+      const { loadArm, effortArm } = getArms();
+      const loadTorque = LOAD_MASS * loadArm;
+      const effortTorque = state.counterweightMass * effortArm;
+      const ma = effortArm / loadArm;
+
+      fulcrumBadge.textContent = `${state.fulcrumStuds > 0 ? '+' : ''}${state.fulcrumStuds} studs`;
+      loadArmVal.textContent = loadArm;
+      effortArmVal.textContent = effortArm;
+      massBadge.textContent = `${state.counterweightMass} g`;
+
+      readoutLoadTorque.textContent = `${loadTorque} g·s`;
+      readoutEffortTorque.textContent = `${effortTorque} g·s`;
+      readoutMa.textContent = `${ma.toFixed(2)}×`;
+
+      levelBadge.textContent = `Level ${state.levelIdx + 1} / ${LEVELS.length}`;
+      scoreBadge.textContent = `Goals: ${state.goalsHit}`;
+    }
+
+    function setOutcome(type) {
+      state.outcome = type;
+      state.phase = 'result';
+
+      if (type === 'goal') {
+        state.goalsHit += 1;
+        readoutStatus.textContent = 'GOAL HIT!';
+        readoutStatus.className = 'font-mono font-semibold text-emerald-400';
+        statusBanner.textContent = 'GOAL HIT! GREAT LAUNCH!';
+        statusBanner.className = 'absolute top-3 left-1/2 -translate-x-1/2 z-20 px-4 py-2 rounded-md border text-sm font-mono font-bold tracking-wide shadow-lg pointer-events-none bg-emerald-950/95 border-emerald-400 text-emerald-200';
+        btnNextLevel.classList.remove('hidden');
+      } else if (type === 'weak') {
+        readoutStatus.textContent = 'Too Weak';
+        readoutStatus.className = 'font-mono font-semibold text-amber-300';
+        statusBanner.textContent = 'TOO WEAK — NEED MORE TORQUE';
+        statusBanner.className = 'absolute top-3 left-1/2 -translate-x-1/2 z-20 px-4 py-2 rounded-md border text-sm font-mono font-bold tracking-wide shadow-lg pointer-events-none bg-amber-950/95 border-amber-400 text-amber-200';
+      } else if (type === 'strong') {
+        readoutStatus.textContent = 'Too Strong';
+        readoutStatus.className = 'font-mono font-semibold text-rose-400';
+        statusBanner.textContent = 'TOO STRONG — OVERSHOT GOAL';
+        statusBanner.className = 'absolute top-3 left-1/2 -translate-x-1/2 z-20 px-4 py-2 rounded-md border text-sm font-mono font-bold tracking-wide shadow-lg pointer-events-none bg-rose-950/95 border-rose-400 text-rose-200';
+      }
+      updateReadout();
+    }
+
+    function resetSimulation() {
+      state.phase = 'ready';
+      state.outcome = null;
+      state.beamAngle = 0;
+      state.cwDropOffsetStuds = 3.5;
+      state.cwDropVel = 0;
+      state.loadYOffset = 0;
+      state.loadVelY = 0;
+      state.loadPeakStudsUp = 0;
+
+      fulcrumSlider.disabled = false;
+      massSlider.disabled = false;
+      btnDrop.disabled = false;
+      btnNextLevel.classList.add('hidden');
+      statusBanner.classList.add('hidden');
+
+      readoutStatus.textContent = 'Ready';
+      readoutStatus.className = 'font-mono font-semibold text-slate-300';
+      updateReadout();
+    }
+
+    function dropCounterweight() {
+      if (state.phase !== 'ready') return;
+      state.phase = 'dropping';
+      state.cwDropVel = 0;
+      fulcrumSlider.disabled = true;
+      massSlider.disabled = true;
+      btnDrop.disabled = true;
+      readoutStatus.textContent = 'Dropping...';
+      readoutStatus.className = 'font-mono font-semibold text-sky-300';
+    }
+
+    // =========================================================================
+    // 6. POINTER INTERACTION (DRAG FULCRUM ON CANVAS)
+    // =========================================================================
+    canvas.addEventListener('pointerdown', (e) => {
+      if (state.phase !== 'ready') return;
+      const rect = canvas.getBoundingClientRect();
+      const px = e.clientX - rect.left;
+      const py = e.clientY - rect.top;
+      const origin = getOrigin();
+      const fx = origin.x + state.fulcrumStuds * studPx;
+      const fy = origin.y + studPx * 0.5;
+
+      if (Math.hypot(px - fx, py - fy) <= studPx * 1.3) {
+        state.draggingFulcrum = true;
+      }
+    });
+
+    canvas.addEventListener('pointermove', (e) => {
+      if (!state.draggingFulcrum || state.phase !== 'ready') return;
+      const rect = canvas.getBoundingClientRect();
+      const px = e.clientX - rect.left;
+      const origin = getOrigin();
+      const studs = Math.round((px - origin.x) / studPx);
+      const clamped = Math.max(-4, Math.min(4, studs));
+      if (clamped !== state.fulcrumStuds) {
+        state.fulcrumStuds = clamped;
+        fulcrumSlider.value = clamped;
+        updateReadout();
+      }
+    });
+
+    window.addEventListener('pointerup', () => {
+      state.draggingFulcrum = false;
+    });
+
+    // =========================================================================
+    // 7. CANVAS RENDERING
+    // =========================================================================
+    function drawBlueprintGrid() {
+      ctx.fillStyle = '#0b1120';
+      ctx.fillRect(0, 0, width, height);
+
+      const origin = getOrigin();
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.1)';
+      ctx.lineWidth = 1;
+
+      for (let x = origin.x % studPx; x < width; x += studPx) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, height); ctx.stroke();
+      }
+      for (let y = origin.y % studPx; y < height; y += studPx) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(width, y); ctx.stroke();
+      }
+
+      // Stud holes at integer intersections
+      ctx.fillStyle = 'rgba(148, 163, 184, 0.18)';
+      const maxGx = Math.ceil(width / (2 * studPx)) + 1;
+      const maxGy = Math.ceil(height / studPx) + 1;
+      for (let gx = -maxGx; gx <= maxGx; gx++) {
+        for (let gy = -maxGy; gy <= 3; gy++) {
+          const px = origin.x + gx * studPx;
+          const py = origin.y + gy * studPx;
+          ctx.beginPath();
+          ctx.arc(px, py, 2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
+
+    function drawGoalZone(origin) {
+      const level = LEVELS[state.levelIdx];
+      const goalX = origin.x - BEAM_HALF_STUDS * studPx;
+      const goalY = origin.y - level.targetStudsUp * studPx;
+      const boxW = studPx * 2.4;
+      const boxH = level.toleranceStuds * 2 * studPx;
+
+      const isHit = state.outcome === 'goal';
+      ctx.save();
+      ctx.fillStyle = isHit ? 'rgba(16, 185, 129, 0.22)' : 'rgba(16, 185, 129, 0.08)';
+      ctx.strokeStyle = isHit ? '#34d399' : '#10b981';
+      ctx.lineWidth = isHit ? 3 : 2;
+      ctx.setLineDash(isHit ? [] : [6, 4]);
+      ctx.beginPath();
+      ctx.roundRect(goalX - boxW / 2, goalY - boxH / 2, boxW, boxH, 8);
+      ctx.fill();
+      ctx.stroke();
+
+      // Goal label
+      ctx.setLineDash([]);
+      ctx.fillStyle = '#34d399';
+      ctx.font = 'bold 11px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(`GOAL (${level.targetStudsUp}s)`, goalX, goalY - boxH / 2 - 8);
+      ctx.restore();
+    }
+
+    function drawFulcrum(origin) {
+      const fx = origin.x + state.fulcrumStuds * studPx;
+      const fy = origin.y;
+      const baseW = studPx * 1.5;
+      const triH = studPx * 1.1;
+
+      // Ground line
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(origin.x - 8 * studPx, fy + triH);
+      ctx.lineTo(origin.x + 8 * studPx, fy + triH);
+      ctx.stroke();
+
+      // Triangular Technic support
+      ctx.save();
+      ctx.fillStyle = '#1e293b';
+      ctx.strokeStyle = state.draggingFulcrum ? '#38bdf8' : '#64748b';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(fx, fy);
+      ctx.lineTo(fx - baseW / 2, fy + triH);
+      ctx.lineTo(fx + baseW / 2, fy + triH);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Pivot axle
+      ctx.beginPath();
+      ctx.arc(fx, fy, studPx * 0.22, 0, Math.PI * 2);
+      ctx.fillStyle = '#0f172a';
+      ctx.fill();
+      ctx.strokeStyle = '#f8fafc';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawTechnicBeam(origin) {
+      const fx = origin.x + state.fulcrumStuds * studPx;
+      const fy = origin.y;
+      const beamH = studPx * 0.72;
+
+      ctx.save();
+      ctx.translate(fx, fy);
+      ctx.rotate(state.beamAngle);
+
+      const leftLen = (BEAM_HALF_STUDS + state.fulcrumStuds) * studPx + studPx * 0.6;
+      const rightLen = (BEAM_HALF_STUDS - state.fulcrumStuds) * studPx + studPx * 0.6;
+
+      ctx.fillStyle = '#1e293b';
+      ctx.strokeStyle = '#475569';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(-leftLen, -beamH / 2, leftLen + rightLen, beamH, beamH / 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Stud holes along the beam
+      for (let s = -BEAM_HALF_STUDS; s <= BEAM_HALF_STUDS; s++) {
+        const hx = (s - state.fulcrumStuds) * studPx;
+        ctx.beginPath();
+        ctx.arc(hx, 0, studPx * 0.18, 0, Math.PI * 2);
+        ctx.fillStyle = '#090e1a';
+        ctx.fill();
+        ctx.strokeStyle = '#475569';
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawLegoBlock(x, y, w, h, fill, stroke, label) {
+      ctx.save();
+      // Top studs
+      const studW = w * 0.24;
+      const studH = h * 0.16;
+      ctx.fillStyle = fill;
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = 2;
+
+      ctx.beginPath();
+      ctx.roundRect(x - w * 0.32, y - h - studH, studW, studH + 2, 2);
+      ctx.roundRect(x + w * 0.08, y - h - studH, studW, studH + 2, 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Main brick body
+      ctx.beginPath();
+      ctx.roundRect(x - w / 2, y - h, w, h, 4);
+      ctx.fill();
+      ctx.stroke();
+
+      // Mass label
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = 'bold 11px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(label, x, y - h / 2);
+      ctx.restore();
+    }
+
+    function drawBlocks(origin) {
+      const fx = origin.x + state.fulcrumStuds * studPx;
+      const fy = origin.y;
+      const { loadArm, effortArm } = getArms();
+
+      // Load position on beam
+      const loadBeamX = fx - Math.cos(state.beamAngle) * (loadArm * studPx);
+      const loadBeamY = fy - Math.sin(state.beamAngle) * (loadArm * studPx) - studPx * 0.36;
+
+      // Apply vertical launch offset
+      const loadX = loadBeamX;
+      const loadY = loadBeamY + state.loadYOffset;
+      const loadSize = studPx * 1.35;
+      drawLegoBlock(loadX, loadY, loadSize, loadSize * 0.85, 'rgba(251, 191, 36, 0.25)', '#fbbf24', `${LOAD_MASS}g`);
+
+      // Counterweight position on right end
+      const cwBeamX = fx + Math.cos(state.beamAngle) * (effortArm * studPx);
+      const cwBeamY = fy + Math.sin(state.beamAngle) * (effortArm * studPx) - studPx * 0.36;
+      const cwY = cwBeamY - state.cwDropOffsetStuds * studPx;
+      const cwScale = 0.8 + (state.counterweightMass / 1000) * 0.6;
+      const cwW = studPx * 1.15 * cwScale;
+      const cwH = studPx * 0.9 * cwScale;
+      drawLegoBlock(cwBeamX, cwY, cwW, cwH, 'rgba(56, 189, 248, 0.25)', '#38bdf8', `${state.counterweightMass}g`);
+    }
+
+    // =========================================================================
+    // 8. ANIMATION LOOP
+    // =========================================================================
+    function animate(now) {
+      const dt = Math.min(0.05, (now - state.lastTime) / 1000);
+      state.lastTime = now;
+
+      const origin = getOrigin();
+      const { loadArm, effortArm } = getArms();
+      const loadTorque = LOAD_MASS * loadArm;
+      const effortTorque = state.counterweightMass * effortArm;
+
+      if (state.phase === 'dropping') {
+        state.cwDropVel += 22 * dt; // studs/s^2
+        state.cwDropOffsetStuds -= state.cwDropVel * dt;
+
+        if (state.cwDropOffsetStuds <= 0) {
+          state.cwDropOffsetStuds = 0;
+
+          if (effortTorque > loadTorque) {
+            state.phase = 'launched';
+            // Launch velocity proportional to net torque & mechanical advantage
+            const netRatio = (effortTorque - loadTorque) / loadTorque;
+            const launchSpeed = Math.min(1150, 260 + netRatio * 310);
+            state.loadVelY = -launchSpeed;
+            readoutStatus.textContent = 'Launched!';
+          } else {
+            // Not enough torque to lift the load
+            state.beamAngle = 0.03;
+            setOutcome('weak');
+          }
+        }
+      } else if (state.phase === 'launched') {
+        // Tip the seesaw rapidly
+        state.beamAngle = Math.min(0.32, state.beamAngle + 2.8 * dt);
+
+        // Parabolic vertical motion for load
+        state.loadVelY += GRAVITY * dt;
+        state.loadYOffset += state.loadVelY * dt;
+
+        const currentStudsUp = -state.loadYOffset / studPx;
+        if (currentStudsUp > state.loadPeakStudsUp) {
+          state.loadPeakStudsUp = currentStudsUp;
         }
 
-        function loadLevel(index) {
-            if(index >= levelData.length) {
-                // Game Completed State
-                showModal("Game Complete!", "You finished all the jobs!", "Play Again", () => loadLevel(0));
-                return;
-            }
+        const level = LEVELS[state.levelIdx];
+        const minGoal = level.targetStudsUp - level.toleranceStuds;
+        const maxGoal = level.targetStudsUp + level.toleranceStuds;
 
-            currentLevelIndex = index;
-            const level = levelData[currentLevelIndex];
-            
-            // Reset state
-            isLocked = false;
-            fulcrumPos = level.initialFulcrum;
-            beamWrapper.style.transform = `rotate(0deg)`;
-
-            // Reset Push Button
-            pushBtn.classList.remove('opacity-50', 'pointer-events-none');
-            pushBtn.textContent = "PUSH!";
-
-            // Apply Theme UI
-            appEl.className = `flex-1 flex flex-col relative transition-colors duration-500 ${level.bgClass}`;
-            themeNameEl.textContent = level.themeName;
-            goalTitleEl.textContent = level.goalTitle;
-            goalTextEl.textContent = level.goalText;
-            
-            // Render Beam styling
-            beamVisual.className = `w-full h-full rounded-md shadow-lg relative flex items-center border-b-4 border-black/30 ${level.beamClass}`;
-            
-            // Draw Notches (11 notches: 0 to 10)
-            const notchesHTML = Array.from({length: 11}).map((_, i) => 
-                `<div class="w-1 h-3 bg-black/40 rounded-t-sm" style="opacity: ${i === 0 || i === 10 ? '0' : '1'}"></div>`
-            ).join('');
-            beamVisual.querySelector('div').innerHTML = notchesHTML;
-
-            // Render Load and Effort blocks visually
-            renderBlocks(loadContainer, level.loadWeight, level.blockClass, level.loadPos);
-            renderBlocks(effortContainer, level.effortPower, level.effortClass, level.effortPos, true);
-
-            // Set Initial rule text for Scientist Mode
-            document.getElementById('math-rule-word').textContent = level.goalType === 'balance' ? 'Equal to' : 'Greater than';
-
-            updatePhysics();
+        // Check if load reached peak (started falling)
+        if (state.loadVelY >= 0) {
+          if (state.loadPeakStudsUp >= minGoal && state.loadPeakStudsUp <= maxGoal) {
+            setOutcome('goal');
+          } else if (state.loadPeakStudsUp < minGoal) {
+            setOutcome('weak');
+          } else {
+            setOutcome('strong');
+          }
         }
+      } else if (state.phase === 'result' && state.loadYOffset < 0) {
+        // Let load settle back down gently
+        state.loadVelY += GRAVITY * dt;
+        state.loadYOffset = Math.min(0, state.loadYOffset + state.loadVelY * dt);
+      }
 
-        function renderBlocks(container, count, colorClass, positionPercent, isEffort = false) {
-            container.style.left = `${positionPercent * 10}%`;
-            
-            let blocksHTML = `<div class="grid grid-cols-2 gap-[2px] mb-2 drop-shadow-md">`;
-            for(let i=0; i<count; i++) {
-                blocksHTML += `<div class="w-6 h-6 rounded-sm ${colorClass} border-2 border-black/20 flex items-center justify-center shadow-inner"></div>`;
-            }
-            blocksHTML += `</div>`;
-            
-            // Add the arrow/label underneath
-            if(isEffort) {
-                blocksHTML += `<div class="w-12 h-6 bg-green-500 rounded-md text-white text-xs font-bold flex items-center justify-center stripes border-2 border-white shadow-md animate-pulse">YOU</div>`;
-            } else {
-                blocksHTML += `<div class="text-xs font-bold text-white bg-black/50 px-2 rounded-full backdrop-blur-sm shadow-sm">LOAD</div>`;
-            }
+      drawBlueprintGrid();
+      drawGoalZone(origin);
+      drawFulcrum(origin);
+      drawTechnicBeam(origin);
+      drawBlocks(origin);
 
-            container.innerHTML = blocksHTML;
-        }
+      requestAnimationFrame(animate);
+    }
 
-        // --- 5. Core Physics & Drag Logic ---
-        function updatePhysics() {
-            const level = levelData[currentLevelIndex];
-            
-            // 1. Update Fulcrum UI Position
-            fulcrumTouchTarget.style.left = `${fulcrumPos * 10}%`;
-            
-            // 2. Set the Beam's pivot point perfectly to the top of the fulcrum
-            beamWrapper.style.transformOrigin = `${fulcrumPos * 10}% 100%`;
+    // =========================================================================
+    // 9. EVENT LISTENERS & INIT
+    // =========================================================================
+    fulcrumSlider.addEventListener('input', (e) => {
+      if (state.phase !== 'ready') return;
+      state.fulcrumStuds = parseInt(e.target.value, 10);
+      updateReadout();
+    });
 
-            // 3. Calculate Math
-            const loadDist = Math.abs(fulcrumPos - level.loadPos);
-            const effortDist = Math.abs(fulcrumPos - level.effortPos);
-            
-            const loadTorque = level.loadWeight * loadDist;
-            const effortTorque = level.effortPower * effortDist;
+    massSlider.addEventListener('input', (e) => {
+      if (state.phase !== 'ready') return;
+      state.counterweightMass = parseInt(e.target.value, 10);
+      updateReadout();
+    });
 
-            // 4. Update Scientist Mode UI
-            document.getElementById('math-load').innerHTML = `${level.loadWeight} <span class="text-gray-400 text-sm">blocks</span> × ${loadDist} <span class="text-gray-400 text-sm">dist</span> = <span class="text-white">${loadTorque}</span>`;
-            document.getElementById('math-effort').innerHTML = `${level.effortPower} <span class="text-gray-400 text-sm">blocks</span> × ${effortDist} <span class="text-gray-400 text-sm">dist</span> = <span class="text-white">${effortTorque}</span>`;
+    btnDrop.addEventListener('click', dropCounterweight);
+    btnResetTop.addEventListener('click', resetSimulation);
+    btnResetSide.addEventListener('click', resetSimulation);
 
-            return { loadTorque, effortTorque };
-        }
+    btnNextLevel.addEventListener('click', () => {
+      state.levelIdx = (state.levelIdx + 1) % LEVELS.length;
+      resetSimulation();
+    });
 
-        function handlePush() {
-            if(isLocked) return;
-            isLocked = true; // Lock UI
-            pushBtn.classList.add('opacity-50', 'pointer-events-none');
-            pushBtn.textContent = "PUSHING...";
-
-            const level = levelData[currentLevelIndex];
-            const { loadTorque, effortTorque } = updatePhysics();
-            
-            let rotation = 0;
-            let success = false;
-            let feedbackTitle = "";
-            let feedbackText = "";
-
-            // Evaluate Win/Loss Conditions
-            if (level.goalType === "balance") {
-                if (loadTorque === effortTorque) {
-                    rotation = 0; // Perfect balance
-                    success = true;
-                    feedbackTitle = "Perfect Balance! ⚖️";
-                    feedbackText = "You found the exact middle point. Great job!";
-                } else if (loadTorque > effortTorque) {
-                    rotation = -12; // Load drops
-                    feedbackTitle = "Too Heavy! 💥";
-                    feedbackText = "The load side is pulling harder. Move the fulcrum closer to the load to make it easier.";
-                } else {
-                    rotation = 12; // Effort drops
-                    feedbackTitle = "Too Much Power! 💥";
-                    feedbackText = "You pushed too hard! Move the fulcrum further from the load.";
-                }
-            } 
-            else if (level.goalType === "lift") {
-                if (effortTorque >= loadTorque) {
-                    rotation = 15; // Effort pushes down, load lifts up!
-                    success = true;
-                    feedbackTitle = "Heave Ho! 🚀";
-                    feedbackText = `You lifted the heavy crystal using only ${level.effortPower} blocks of power! That is Mechanical Advantage!`;
-                } else {
-                    rotation = -15; // Failed to lift, load drops back down/stays down
-                    feedbackTitle = "Not Strong Enough! 💦";
-                    feedbackText = "You don't have enough torque. Try moving the fulcrum closer to the heavy load!";
-                }
-            }
-
-            // Apply Animation
-            beamWrapper.style.transform = `rotate(${rotation}deg)`;
-
-            // Wait for animation, then show modal
-            setTimeout(() => {
-                if (success) {
-                    showModal(feedbackTitle, feedbackText, "Next Job ➔", () => loadLevel(currentLevelIndex + 1));
-                } else {
-                    showModal(feedbackTitle, feedbackText, "Try Again ↺", () => {
-                        // Reset beam
-                        beamWrapper.style.transform = `rotate(0deg)`;
-                        isLocked = false;
-                        pushBtn.classList.remove('opacity-50', 'pointer-events-none');
-                        pushBtn.textContent = "PUSH!";
-                    });
-                }
-            }, 1000);
-        }
-
-        // --- 6. Interaction Handlers ---
-        function setupEventListeners() {
-            // Push Button
-            pushBtn.addEventListener('click', handlePush);
-
-            // Scientist Toggle
-            toggleScientistBtn.addEventListener('click', () => {
-                isScientistMode = !isScientistMode;
-                if(isScientistMode) {
-                    toggleScientistBtn.classList.replace('bg-gray-400', 'bg-green-500');
-                    toggleKnob.style.transform = 'translateX(28px)';
-                    scientistPanel.classList.remove('hidden');
-                } else {
-                    toggleScientistBtn.classList.replace('bg-green-500', 'bg-gray-400');
-                    toggleKnob.style.transform = 'translateX(0px)';
-                    scientistPanel.classList.add('hidden');
-                }
-            });
-
-            // Dragging Logic for Fulcrum
-            let isDragging = false;
-
-            const startDrag = (e) => {
-                if(isLocked) return;
-                isDragging = true;
-                e.preventDefault(); // Prevent scrolling on touch
-            };
-
-            const doDrag = (e) => {
-                if(!isDragging || isLocked) return;
-                e.preventDefault();
-                
-                // Unified touch/mouse coordinates
-                const clientX = e.type.includes('mouse') ? e.clientX : e.touches[0].clientX;
-                
-                // Get beam dimensions to calculate percentage
-                const beamRect = beamVisual.getBoundingClientRect();
-                let xPos = clientX - beamRect.left;
-                
-                // Convert to a 0-10 notch scale
-                let ratio = xPos / beamRect.width;
-                let notch = Math.round(ratio * 10);
-
-                // Prevent placing fulcrum directly under or outside the blocks
-                const level = levelData[currentLevelIndex];
-                if(notch <= level.loadPos) notch = level.loadPos + 1;
-                if(notch >= level.effortPos) notch = level.effortPos - 1;
-
-                if (fulcrumPos !== notch) {
-                    fulcrumPos = notch;
-                    // Provide tiny haptic feedback if supported
-                    if (navigator.vibrate) navigator.vibrate(10);
-                    updatePhysics();
-                }
-            };
-
-            const endDrag = () => {
-                isDragging = false;
-            };
-
-            // Touch events
-            fulcrumTouchTarget.addEventListener('touchstart', startDrag, {passive: false});
-            document.addEventListener('touchmove', doDrag, {passive: false});
-            document.addEventListener('touchend', endDrag);
-            
-            // Mouse events
-            fulcrumTouchTarget.addEventListener('mousedown', startDrag);
-            document.addEventListener('mousemove', doDrag);
-            document.addEventListener('mouseup', endDrag);
-        }
-
-        // --- 7. Modal System ---
-        function showModal(title, text, btnText, callback) {
-            modalTitle.textContent = title;
-            modalText.textContent = text;
-            modalBtn.textContent = btnText;
-            
-            // Change colors based on success/fail
-            if (title.includes("Perfect") || title.includes("Heave")) {
-                modalTitle.className = "text-4xl chunky-text mb-4 text-green-500";
-            } else {
-                modalTitle.className = "text-4xl chunky-text mb-4 text-red-500";
-            }
-
-            modalOverlay.classList.remove('hidden');
-            // Small delay to allow display:block to apply before animating opacity
-            setTimeout(() => {
-                modalOverlay.classList.remove('opacity-0');
-                modalBox.classList.remove('scale-95');
-            }, 10);
-
-            // Handle button click once
-            modalBtn.onclick = () => {
-                modalOverlay.classList.add('opacity-0');
-                modalBox.classList.add('scale-95');
-                setTimeout(() => {
-                    modalOverlay.classList.add('hidden');
-                    callback();
-                }, 300); // Wait for fade out
-            };
-        }
-
-        // Boot the app
-        window.onload = initApp;
-
-    </script>
+    updateReadout();
+    requestAnimationFrame(animate);
+  </script>
 </body>
 </html>
