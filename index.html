@@ -1,227 +1,339 @@
 <!DOCTYPE html>
 <html lang="en" class="dark">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>LEGO® Technic Lever Lab</title>
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
 <style>
-:root{font-size:clamp(14px,.35vw + 12px,17px);color-scheme:dark}
+:root{color-scheme:dark;font-family:Inter,system-ui,sans-serif;font-size:clamp(13px,.32vw + 12px,16px);--bg:#090e1a;--panel:#020617;--canvas:#0b1120;--line:#1e293b;--muted:#94a3b8;--text:#f8fafc;--sky:#38bdf8;--amber:#fbbf24;--green:#34d399;--rose:#fb7185}
 *{box-sizing:border-box}
-html,body{height:100dvh;width:100%;margin:0;overflow:hidden;background:#090e1a;color:#f8fafc;font-family:Inter,system-ui,sans-serif;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
-button,input{font:inherit}button{cursor:pointer}button:disabled{cursor:not-allowed;opacity:.45} :focus-visible{outline:2px solid #f8fafc;outline-offset:2px}
-.mono{font-family:'JetBrains Mono',monospace;font-variant-numeric:tabular-nums}
-.shell{height:100dvh;display:flex;flex-direction:column;overflow:hidden;background:#090e1a}
-header{flex:none;min-height:54px;background:#020617;border-bottom:1px solid #1e293b;padding:8px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;z-index:5}
-h1{font-size:1rem;font-weight:700;white-space:nowrap;margin:0}
-.level-tabs{display:flex;gap:4px;align-items:center;justify-content:center;flex-wrap:wrap}
-.tab{border:1px solid #334155;background:transparent;color:#cbd5e1;border-radius:6px;padding:7px 12px;font-size:.82rem;font-weight:700}
-.tab[aria-pressed=true]{background:#f1f5f9;color:#0f172a;border-color:#f1f5f9}
-.header-right{display:flex;align-items:center;gap:8px}
-.goals{border:1px solid #334155;background:#0f172a;color:#fbbf24;border-radius:6px;padding:7px 10px;font-size:.78rem;font-weight:700;white-space:nowrap}
-.btn{border:1px solid #475569;background:#0f172a;color:#f8fafc;border-radius:6px;padding:8px 12px;font-size:.82rem;font-weight:700;transition:background .12s,border-color .12s}
-.btn:hover:not(:disabled){background:#1e293b;border-color:#64748b}
-.btn-primary{background:#f1f5f9;color:#0f172a;border-color:#f1f5f9}.btn-primary:hover:not(:disabled){background:white}
-.btn-sky{background:#0284c7;border-color:#0284c7;color:white}.btn-sky:hover:not(:disabled){background:#0369a1}
+html,body{height:100%;width:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--text);user-select:none;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit}button{cursor:pointer}button:disabled{cursor:not-allowed;opacity:.42}
+:focus-visible{outline:2px solid #f8fafc;outline-offset:2px}
+.app{height:100dvh;display:flex;flex-direction:column;min-height:0}
+header{flex:none;min-height:52px;padding:8px 16px;background:#020617;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px;z-index:3}
+.brand{font-weight:700;font-size:1rem;white-space:nowrap}.brand span{color:var(--sky)}
+.header-right{display:flex;align-items:center;gap:10px}
+.pill{border:1px solid #334155;border-radius:7px;padding:6px 10px;font-size:.8rem;color:#cbd5e1;background:#0f172a}
+.goals{font:600 .82rem "JetBrains Mono",monospace;color:var(--green);border:1px solid #166534;background:#052e24;border-radius:7px;padding:7px 10px;white-space:nowrap}
+.btn{border:1px solid #475569;background:#0f172a;color:#f1f5f9;border-radius:7px;padding:8px 12px;font-weight:600;font-size:.84rem}
+.btn:hover:not(:disabled){background:#1e293b}.btn.primary{background:#f1f5f9;color:#0f172a;border-color:#f1f5f9}.btn.primary:hover:not(:disabled){background:#fff}
+.btn.success{background:#065f46;border-color:#059669;color:#ecfdf5}
 .workspace{flex:1;min-height:0;display:flex;overflow:hidden}
-.sim-panel{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;background:#0b1120}
-.subbar{height:38px;flex:none;padding:0 14px;border-bottom:1px solid #1e293b;display:flex;align-items:center;justify-content:space-between;gap:10px;color:#94a3b8;font-size:.73rem}
-.subbar-left,.subbar-right{display:flex;align-items:center;gap:12px;min-width:0}.subbar strong{color:#f8fafc;font-size:.83rem}.subbar .hint{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.canvas-wrap{position:relative;flex:1;min-height:0;width:100%;overflow:hidden}
+main{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;background:var(--canvas)}
+.subbar{flex:none;min-height:36px;padding:7px 15px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px;color:#cbd5e1;font-size:.76rem}
+.sub-left,.sub-right{display:flex;align-items:center;gap:13px;min-width:0}.level-name{font-weight:700;color:#fff;font-size:.88rem;white-space:nowrap}.hint{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mono{font-family:"JetBrains Mono",monospace;font-variant-numeric:tabular-nums}
+#coords{color:#94a3b8;white-space:nowrap}
+.canvas-wrap{position:relative;flex:1;min-height:0;width:100%}
 canvas{display:block;width:100%;height:100%;touch-action:none;outline:none}
-.status{position:absolute;top:12px;left:50%;transform:translateX(-50%);padding:8px 14px;border-radius:7px;border:1px solid #475569;background:rgba(2,6,23,.94);font-size:.82rem;font-weight:800;letter-spacing:.02em;white-space:nowrap;max-width:94%;text-align:center;pointer-events:none;box-shadow:0 8px 24px #0006}
-.status.hidden{display:none}.status.good{border-color:#10b981;color:#6ee7b7}.status.warn{border-color:#f59e0b;color:#fcd34d}.status.bad{border-color:#f43f5e;color:#fda4af}
-.next-btn{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);box-shadow:0 8px 24px #0008;white-space:nowrap}.next-btn.hidden{display:none}
-aside{width:320px;flex:none;min-height:0;overflow-y:auto;background:#020617;border-left:1px solid #1e293b;padding:14px;display:flex;flex-direction:column;gap:14px}
-.section{border-bottom:1px solid #1e293b;padding-bottom:13px;display:flex;flex-direction:column;gap:9px}.section:last-child{border:0;padding:0}
-.section-title{font-size:.82rem;font-weight:700;color:#f1f5f9;margin:0;display:flex;justify-content:space-between;align-items:center}
-.value{font-family:'JetBrains Mono',monospace;font-size:.92rem;font-weight:700;color:#38bdf8;font-variant-numeric:tabular-nums}
-.control-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
-.range{width:100%;accent-color:#38bdf8;cursor:pointer;touch-action:pan-y}
-input[type=range]{height:22px}
-.range-labels{display:flex;justify-content:space-between;color:#64748b;font-size:.68rem}
-.arm-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.mini{background:#0f172a;border:1px solid #1e293b;border-radius:6px;padding:8px}.mini-label{font-size:.67rem;color:#94a3b8}.mini-value{font:600 .83rem 'JetBrains Mono',monospace;color:#e2e8f0;margin-top:3px}
-.actions{display:grid;grid-template-columns:1.2fr .8fr;gap:8px}.actions .btn{padding:10px 7px}
-.telemetry{display:flex;flex-direction:column;gap:7px}.telemetry-row{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:.78rem}.telemetry-row dt{color:#94a3b8}.telemetry-row dd{margin:0;color:#e2e8f0;font:600 .78rem 'JetBrains Mono',monospace;text-align:right}.telemetry-row .amber{color:#fbbf24}.telemetry-row .green{color:#34d399}.telemetry-row .rose{color:#fb7185}
-.note{background:#0b1120;border:1px solid #1e293b;border-radius:7px;padding:10px;color:#cbd5e1;font-size:.73rem;line-height:1.5}.note strong{color:#f8fafc}.note .formula{display:block;color:#38bdf8;font:600 .77rem 'JetBrains Mono',monospace;margin:4px 0}
-footer{height:48px;flex:none;background:#020617;border-top:1px solid #1e293b;padding:5px 14px;display:flex;align-items:center;gap:12px;z-index:5}
-.footer-label{white-space:nowrap}.footer-label strong{display:block;font-size:.75rem}.footer-label span{font-size:.65rem;color:#64748b}
-.quick{display:flex;align-items:center;gap:6px;flex:1;min-width:0;overflow-x:auto}.quick button{border:1px solid #334155;background:#0f172a;color:#cbd5e1;border-radius:5px;padding:5px 9px;font-size:.68rem;white-space:nowrap}.quick button:hover{background:#1e293b}.footer-hint{font-size:.67rem;color:#64748b;white-space:nowrap}
-@media(max-width:850px){header{gap:7px;padding:6px 9px}h1{font-size:.85rem}.tab{padding:6px 8px;font-size:.72rem}.workspace{flex-direction:column}.sim-panel{flex:1;min-height:180px}.subbar{height:32px}aside{width:100%;height:34dvh;max-height:310px;flex:none;border-left:0;border-top:1px solid #1e293b;padding:9px 12px;display:grid;grid-template-columns:1fr 1fr;gap:10px;overflow:auto}.section{padding-bottom:8px;gap:6px}.section.note-section{grid-column:1/-1}.note{padding:7px}.section-title{font-size:.76rem}.actions .btn{padding:7px 5px;font-size:.74rem}footer{height:40px;padding:4px 8px}.footer-hint{display:none}}
-@media(max-width:520px){h1{font-size:.75rem}.goals{font-size:.68rem;padding:6px}.header-right{gap:5px}.header-reset{padding:6px 8px;font-size:.7rem}.level-tabs{gap:2px}.tab{font-size:.65rem;padding:5px 6px}.subbar{font-size:.64rem;padding:0 8px}.subbar .hint{display:none}aside{height:38dvh;grid-template-columns:1fr 1fr}.section-title{font-size:.7rem}.telemetry-row{font-size:.69rem}.telemetry-row dd{font-size:.68rem}.mini{padding:5px}.mini-label{font-size:.61rem}.mini-value{font-size:.72rem}.note{font-size:.65rem}.actions .btn{font-size:.68rem}}
-@media(pointer:coarse){button{min-height:36px}.range{min-height:28px}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.banner{position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:2;padding:9px 14px;border-radius:8px;border:1px solid #475569;background:rgba(2,6,23,.94);font-size:.82rem;font-weight:700;letter-spacing:.03em;text-align:center;white-space:nowrap;max-width:92%;box-shadow:0 8px 30px #0008}
+.banner.good{border-color:#059669;color:#a7f3d0}.banner.bad{border-color:#b45309;color:#fde68a}.banner.info{border-color:#0284c7;color:#bae6fd}
+.canvas-action{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);z-index:2;box-shadow:0 8px 30px #0009;white-space:nowrap}
+aside{width:320px;flex:none;background:#020617;border-left:1px solid var(--line);padding:13px 15px;display:flex;flex-direction:column;gap:11px;overflow-y:auto;min-height:0}
+section{display:flex;flex-direction:column;gap:7px}
+.section-title{font-size:.83rem;font-weight:700;color:#f1f5f9}
+.section-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.value{font:600 .88rem "JetBrains Mono",monospace;color:var(--sky);white-space:nowrap}
+input[type=range]{appearance:none;-webkit-appearance:none;width:100%;height:24px;background:transparent;cursor:pointer;touch-action:pan-y}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:99px;background:#1e293b;border:1px solid #64748b}
+input[type=range]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:#f8fafc;border:2px solid #0f172a;margin-top:-7px}
+input[type=range]::-moz-range-track{height:6px;border-radius:99px;background:#1e293b;border:1px solid #64748b}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#f8fafc;border:2px solid #0f172a}
+.range-labels{display:flex;justify-content:space-between;color:var(--muted);font-size:.7rem}
+.reading-small{font-size:.72rem;color:var(--muted);display:flex;justify-content:space-between;gap:8px}
+.reading-small strong{font:600 .74rem "JetBrains Mono",monospace;color:#e2e8f0}
+.arm-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.arm{border:1px solid #1e293b;background:#0b1120;border-radius:7px;padding:7px 9px}
+.arm label{display:block;color:var(--muted);font-size:.68rem;margin-bottom:4px}.arm strong{font:600 .86rem "JetBrains Mono",monospace}
+.actions{display:grid;grid-template-columns:1.2fr .8fr;gap:7px}
+.actions .btn{padding:9px 7px}
+.rule{height:1px;background:var(--line);flex:none}
+.telemetry{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.metric{background:#0b1120;border:1px solid #1e293b;border-radius:7px;padding:8px 9px;min-width:0}
+.metric label{display:block;color:var(--muted);font-size:.68rem;margin-bottom:5px}
+.metric strong{display:block;font:600 .95rem "JetBrains Mono",monospace;color:#f8fafc;white-space:nowrap}
+.metric.wide{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center}
+.metric.wide label{margin:0}.metric.wide strong{font-size:.8rem;color:var(--amber)}
+.note{margin-top:auto;border:1px solid #1e293b;border-radius:8px;background:#0b1120;padding:10px 11px;color:#cbd5e1;font-size:.73rem;line-height:1.45}
+.note b{color:#f8fafc}.note .formula{font:600 .78rem "JetBrains Mono",monospace;color:#7dd3fc;display:block;margin:5px 0}
+footer{flex:none;min-height:53px;padding:7px 15px;background:#020617;border-top:1px solid var(--line);display:flex;align-items:center;gap:14px;z-index:3}
+.footer-info{min-width:115px}.footer-title{font-size:.77rem;font-weight:700}.footer-sub{font-size:.67rem;color:var(--muted);margin-top:2px}
+.levels{display:flex;align-items:center;gap:6px;flex:1;justify-content:center}
+.level-btn{border:1px solid #334155;border-radius:6px;background:#0f172a;color:#cbd5e1;padding:6px 10px;font-size:.73rem;font-weight:600}
+.level-btn.active{background:#e2e8f0;color:#0f172a;border-color:#e2e8f0}
+.footer-help{max-width:220px;text-align:right;color:var(--muted);font-size:.68rem;line-height:1.35}
+.hidden{display:none!important}
+@media(max-width:850px){aside{width:290px;padding:10px;gap:8px}.note{font-size:.68rem}footer{gap:8px}.footer-help{display:none}}
+@media(max-width:650px){header{min-height:44px;padding:6px 9px}.brand{font-size:.85rem}.header-right{gap:5px}.pill{display:none}.workspace{flex-direction:column}.subbar{min-height:32px;padding:5px 9px}.sub-left,.sub-right{gap:7px}.hint{max-width:38vw}aside{width:100%;max-height:43dvh;border-left:0;border-top:1px solid var(--line);padding:8px 11px;display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;overflow-y:auto}.aside-controls{grid-column:1}.aside-readings{grid-column:2;grid-row:1 / span 2}.note{grid-column:1/-1;margin:0;padding:7px 9px}.actions{grid-column:1}.arm-grid{gap:5px}.metric{padding:6px 7px}.metric strong{font-size:.82rem}footer{min-height:43px;padding:5px 8px}.footer-info{display:none}.levels{justify-content:flex-start}.level-btn{padding:5px 8px}}
+@media(max-height:650px) and (min-width:651px){header{min-height:43px;padding:5px 14px}aside{padding:8px 12px;gap:7px}.note{padding:7px 9px;font-size:.67rem}footer{min-height:43px;padding:5px 12px}.metric{padding:6px 8px}}
+@media(pointer:coarse){button{min-height:36px}input[type=range]{min-height:34px}input[type=range]::-webkit-slider-thumb{width:24px;height:24px;margin-top:-10px}}
 </style>
-<script src="https://cdn.tailwindcss.com/3.4.17"></script>
 </head>
 <body>
-<div class="shell">
+<div class="app">
 <header>
-  <h1>LEGO® Technic Lever Lab</h1>
-  <nav class="level-tabs" aria-label="Level selector">
-    <button class="tab" data-level="0" aria-pressed="true">Level 1</button>
-    <button class="tab" data-level="1" aria-pressed="false">Level 2</button>
-    <button class="tab" data-level="2" aria-pressed="false">Level 3</button>
-    <button class="tab" data-level="3" aria-pressed="false">Level 4</button>
-  </nav>
-  <div class="header-right"><span class="goals" id="goalsBadge">Goals: 0</span><button class="btn header-reset" id="resetAll">Reset</button></div>
+  <div class="brand">LEGO® Technic <span>Lever Lab</span></div>
+  <div class="header-right">
+    <div class="pill">PHYSICS SIMULATOR <span style="color:#64748b">/</span> LEVERS</div>
+    <div class="goals" id="goalsBadge">Goals: 0</div>
+    <button class="btn" id="globalReset">Reset</button>
+  </div>
 </header>
 <div class="workspace">
-  <main class="sim-panel">
-    <div class="subbar"><div class="subbar-left"><strong id="levelName">Level 1 · First leverage</strong><span class="hint" id="levelHint">Move the fulcrum toward the load, then choose enough counterweight.</span></div><div class="subbar-right"><span>1 stud = 8 mm</span><span class="mono" id="coords">(0, 0)</span></div></div>
-    <div class="canvas-wrap" id="canvasWrap">
-      <canvas id="simCanvas" tabindex="0" aria-label="Interactive lever simulation. Drag the fulcrum to change its position."></canvas>
-      <div class="status hidden" id="statusBanner" role="status"></div>
-      <button class="btn btn-primary next-btn hidden" id="nextLevel">Next Level →</button>
-    </div>
-  </main>
-  <aside aria-label="Controls and telemetry">
-    <section class="section">
-      <div class="control-head"><h2 class="section-title">Fulcrum position</h2><output class="value" id="fulcrumValue">0.0 s</output></div>
-      <input class="range" id="fulcrumSlider" type="range" min="-3.5" max="3.5" step="0.5" value="0" aria-label="Fulcrum position in studs" />
-      <div class="range-labels"><span>← Load side</span><span>Effort side →</span></div>
-      <div class="arm-row"><div class="mini"><div class="mini-label">Load arm</div><div class="mini-value" id="loadArm">5.0 s</div></div><div class="mini"><div class="mini-label">Effort arm</div><div class="mini-value" id="effortArm">5.0 s</div></div></div>
+<main>
+  <div class="subbar">
+    <div class="sub-left"><span class="level-name" id="levelName">Level 1 · First Lift</span><span class="hint" id="levelHint">Move the fulcrum towards the load, then launch it into the target.</span></div>
+    <div class="sub-right"><span>1 stud = 8 mm</span><span class="mono" id="coords">(0, 0)</span></div>
+  </div>
+  <div class="canvas-wrap" id="canvasWrap">
+    <canvas id="simCanvas" tabindex="0" aria-label="Interactive lever simulation"></canvas>
+    <div id="statusBanner" class="banner hidden" role="status"></div>
+    <button id="canvasNext" class="btn success canvas-action hidden">Next Level →</button>
+  </div>
+</main>
+<aside aria-label="Controls and telemetry">
+  <div class="aside-controls">
+    <section>
+      <div class="section-head"><div class="section-title">Fulcrum position</div><output class="value" id="fulcrumValue">−2.0 s</output></div>
+      <input id="fulcrumSlider" type="range" min="-3.5" max="3.5" step=".1" value="-2">
+      <div class="range-labels"><span>← Towards load</span><span>Towards effort →</span></div>
+      <div class="arm-grid">
+        <div class="arm"><label>Load arm</label><strong id="loadArm">3.0 s</strong></div>
+        <div class="arm"><label>Effort arm</label><strong id="effortArm">7.0 s</strong></div>
+      </div>
     </section>
-    <section class="section">
-      <div class="control-head"><h2 class="section-title">Counterweight mass</h2><output class="value" id="massValue">250 g</output></div>
-      <input class="range" id="massSlider" type="range" min="100" max="350" step="10" value="250" aria-label="Counterweight mass in grams" />
+    <div class="rule" style="margin:8px 0"></div>
+    <section>
+      <div class="section-head"><div class="section-title">Counterweight mass</div><output class="value" id="massValue">250 g</output></div>
+      <input id="massSlider" type="range" min="100" max="350" step="10" value="250">
       <div class="range-labels"><span id="massMin">100 g</span><span id="massMax">350 g</span></div>
-      <div class="actions"><button class="btn btn-primary" id="dropBtn">Drop Counterweight ↓</button><button class="btn" id="retryBtn">Reset attempt</button></div>
+      <div class="actions" style="margin-top:4px">
+        <button class="btn primary" id="dropBtn">Drop Counterweight</button>
+        <button class="btn" id="retryBtn">Reset attempt</button>
+      </div>
     </section>
-    <section class="section">
-      <h2 class="section-title">Live telemetry</h2>
-      <dl class="telemetry">
-        <div class="telemetry-row"><dt>Load mass</dt><dd id="loadMass">400 g</dd></div>
-        <div class="telemetry-row"><dt>Load torque</dt><dd id="loadTorque" class="amber">2,000 g·s</dd></div>
-        <div class="telemetry-row"><dt>Effort torque</dt><dd id="effortTorque" class="amber">1,250 g·s</dd></div>
-        <div class="telemetry-row"><dt>Mech. advantage</dt><dd id="maValue">1.00×</dd></div>
-        <div class="telemetry-row"><dt>Torque balance</dt><dd id="balanceValue">−750 g·s</dd></div>
-        <div class="telemetry-row"><dt>Status</dt><dd id="stateValue">Ready</dd></div>
-      </dl>
+  </div>
+  <div class="aside-readings">
+    <div class="rule" style="margin:0 0 9px"></div>
+    <section>
+      <div class="section-title">Live telemetry</div>
+      <div class="telemetry">
+        <div class="metric"><label>Load mass</label><strong id="loadMass">400 g</strong></div>
+        <div class="metric"><label>Load torque</label><strong id="loadTorque">1,200</strong></div>
+        <div class="metric"><label>Effort torque</label><strong id="effortTorque">1,750</strong></div>
+        <div class="metric"><label>Mech. advantage</label><strong id="maValue">2.33×</strong></div>
+        <div class="metric wide"><label>Status</label><strong id="telemetryStatus">Ready</strong></div>
+      </div>
     </section>
-    <section class="section note-section">
-      <h2 class="section-title">Lever principle</h2>
-      <div class="note"><strong>Torque = Mass × Arm</strong><span class="formula">τ = m × d</span>Moving the fulcrum closer to the load makes the effort arm longer. A smaller counterweight can then produce more turning effect. Balance both <strong>mass</strong> and <strong>fulcrum position</strong> to reach the target.</div>
-    </section>
-  </aside>
+  </div>
+  <div class="note">
+    <b>How a lever works</b>
+    <span class="formula">Torque = Mass × Arm</span>
+    A longer effort arm gives more mechanical advantage. Move the fulcrum closer to the load, then balance the counterweight mass to create enough turning effect.
+  </div>
+</aside>
 </div>
 <footer>
-  <div class="footer-label"><strong id="footerLevel">Level 1</strong><span id="footerPart">12-stud beam · 400 g load</span></div>
-  <div class="quick" aria-label="Level quick jump"><button data-quick="0">L1 · Intro</button><button data-quick="1">L2 · Balance</button><button data-quick="2">L3 · Precision</button><button data-quick="3">L4 · Challenge</button></div>
-  <div class="footer-hint">Drag fulcrum · Adjust sliders · Drop weight</div>
+  <div class="footer-info"><div class="footer-title">Lever challenges</div><div class="footer-sub" id="footerSub">4 target challenges</div></div>
+  <div class="levels" id="levelButtons">
+    <button class="level-btn active" data-level="0">01 · Lift</button>
+    <button class="level-btn" data-level="1">02 · Reach</button>
+    <button class="level-btn" data-level="2">03 · Precision</button>
+    <button class="level-btn" data-level="3">04 · Expert</button>
+  </div>
+  <div class="footer-help">Adjust both sliders · Drop the weight to launch<br>R = reset attempt</div>
 </footer>
 </div>
 <script>
 (() => {
 'use strict';
-const $ = id => document.getElementById(id);
-const canvas = $('simCanvas'), ctx = canvas.getContext('2d');
 const levels = [
-  {name:'First leverage',hint:'Move the fulcrum toward the load, then choose enough counterweight.',load:400,min:100,max:350,step:10,mass:250,fulcrum:-2.5,target:{x:-3.9,y:2.8},targetLabel:'GOAL 1'},
-  {name:'Find the balance',hint:'A heavier load needs a better combination of arm length and effort.',load:600,min:100,max:450,step:10,mass:330,fulcrum:-3.0,target:{x:-4.1,y:2.2},targetLabel:'GOAL 2'},
-  {name:'Precision launch',hint:'Use leverage efficiently. More counterweight is not always the best answer.',load:500,min:100,max:300,step:10,mass:230,fulcrum:-3.0,target:{x:-4.3,y:1.9},targetLabel:'GOAL 3'},
-  {name:'Master challenge',hint:'The heaviest load demands accurate fulcrum placement and counterweight mass.',load:800,min:150,max:500,step:10,mass:390,fulcrum:-3.5,target:{x:-4.4,y:1.5},targetLabel:'FINAL GOAL'}
+ {name:'First Lift',hint:'Move the fulcrum towards the load, then launch it into the target.',load:400,min:100,max:350,mass:250,fulcrum:-2.0,goalX:-1.2,goalY:3.3,goalLabel:'TARGET 01',goalSize:1.25},
+ {name:'Longer Reach',hint:'A higher target needs a stronger launch and a useful effort arm.',load:600,min:100,max:450,mass:330,fulcrum:-2.7,goalX:-.4,goalY:4.2,goalLabel:'TARGET 02',goalSize:1.25},
+ {name:'Precision Drop',hint:'Find the balance between enough lift and an accurate flight path.',load:500,min:100,max:300,mass:250,fulcrum:-2.8,goalX:-.1,goalY:3.7,goalLabel:'TARGET 03',goalSize:1.15},
+ {name:'Expert Challenge',hint:'The heaviest load needs careful fulcrum placement and counterweight choice.',load:800,min:150,max:500,mass:420,fulcrum:-3.1,goalX:.1,goalY:4.5,goalLabel:'FINAL TARGET',goalSize:1.15}
 ];
-const S={level:0,goals:0,fulcrum:-2.5,mass:250,phase:'ready',status:'',statusType:'',beamAngle:0,omega:0,alpha:0,dropY:0,dropV:0,flight:null,loadPos:null,elapsed:0,attempt:0,dragging:false,world:null,last:0,raf:0};
-const LOAD_X=-5, CW_X=5, BEAM_HALF=6, STOP_ANGLE=-0.36, GRAVITY=9.8;
-const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const $ = id => document.getElementById(id);
+const canvas=$('simCanvas'),ctx=canvas.getContext('2d'),wrap=$('canvasWrap');
+const ui={levelName:$('levelName'),hint:$('levelHint'),coords:$('coords'),banner:$('statusBanner'),next:$('canvasNext'),goals:$('goalsBadge'),fSlider:$('fulcrumSlider'),mSlider:$('massSlider'),fValue:$('fulcrumValue'),mValue:$('massValue'),loadArm:$('loadArm'),effortArm:$('effortArm'),massMin:$('massMin'),massMax:$('massMax'),loadMass:$('loadMass'),loadTorque:$('loadTorque'),effortTorque:$('effortTorque'),ma:$('maValue'),status:$('telemetryStatus'),drop:$('dropBtn'),retry:$('retryBtn'),footer:$('footerSub')};
+let levelIndex=0,goals=0,fulcrum=-2,mass=250,phase='ready',flight=null,beamAngle=0,beamVelocity=0,last=0,canvasW=800,canvasH=500,dpr=1,scale=36,origin={x:0,y:0},animation=0;
+const level=()=>levels[levelIndex];
 const fmt=n=>Math.round(n).toLocaleString('en-US');
-function cfg(){return levels[S.level]}
-function arms(){return {load:Math.abs(S.fulcrum-LOAD_X),effort:Math.abs(CW_X-S.fulcrum)}}
-function torques(){const a=arms();return {load:cfg().load*a.load,effort:S.mass*a.effort,net:S.mass*a.effort-cfg().load*a.load}}
-function setStatus(msg,type='warn'){S.status=msg;S.statusType=type;$('statusBanner').textContent=msg;$('statusBanner').className='status '+type;$('statusBanner').classList.remove('hidden')}
-function hideStatus(){$('statusBanner').classList.add('hidden')}
-function setPhase(p){S.phase=p;const labels={ready:'Ready',dropping:'Dropping',rotating:'Lever moving',flight:'Load airborne',won:'Goal Hit!',weak:'Too Weak',overshot:'Overshot'};$('stateValue').textContent=labels[p]||p;$('stateValue').className=(p==='won'?'green':(p==='weak'||p==='overshot'?'rose':(p==='ready'?'':'amber')));$('dropBtn').disabled=!['ready','weak','overshot'].includes(p);$('fulcrumSlider').disabled=!['ready','weak','overshot'].includes(p);$('massSlider').disabled=!['ready','weak','overshot'].includes(p)}
-function updateUI(){const c=cfg(),a=arms(),t=torques();$('levelName').textContent=`Level ${S.level+1} · ${c.name}`;$('levelHint').textContent=c.hint;$('footerLevel').textContent=`Level ${S.level+1}`;$('footerPart').textContent=`12-stud beam · ${c.load} g load`;$('fulcrumSlider').value=S.fulcrum;$('fulcrumValue').textContent=`${S.fulcrum>0?'+':''}${S.fulcrum.toFixed(1)} s`;$('loadArm').textContent=`${a.load.toFixed(1)} s`;$('effortArm').textContent=`${a.effort.toFixed(1)} s`;$('massSlider').min=c.min;$('massSlider').max=c.max;$('massSlider').step=c.step;$('massSlider').value=S.mass;$('massValue').textContent=`${S.mass} g`;$('massMin').textContent=`${c.min} g`;$('massMax').textContent=`${c.max} g`;$('loadMass').textContent=`${c.load} g`;$('loadTorque').textContent=`${fmt(t.load)} g·s`;$('effortTorque').textContent=`${fmt(t.effort)} g·s`;$('maValue').textContent=`${(a.effort/a.load).toFixed(2)}×`;$('balanceValue').textContent=`${t.net<0?'−':'+'}${fmt(Math.abs(t.net))} g·s`;$('balanceValue').className=t.net>=0?'green':'rose';$('goalsBadge').textContent=`Goals: ${S.goals}`;document.querySelectorAll('[data-level]').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.level)===S.level?'true':'false'));$('nextLevel').textContent=S.level===3?'Play Again ↺':'Next Level →';draw()}
-function resetAttempt(){S.phase='ready';S.beamAngle=0;S.omega=0;S.alpha=0;S.dropY=0;S.dropV=0;S.flight=null;S.loadPos=null;S.elapsed=0;S.attempt++;$('nextLevel').classList.add('hidden');hideStatus();setPhase('ready');updateUI()}
-function selectLevel(i){S.level=clamp(i,0,3);const c=cfg();S.fulcrum=c.fulcrum;S.mass=c.mass;resetAttempt()}
-function resetAll(){S.goals=0;selectLevel(0)}
-function drop(){if(!['ready','weak','overshot'].includes(S.phase))return;hideStatus();$('nextLevel').classList.add('hidden');S.elapsed=0;S.dropY=3.2;S.dropV=0;setPhase('dropping')}
-function launchPhysics(){const t=torques();if(t.net<=0){setPhase('weak');setStatus('TOO WEAK — NEED MORE TORQUE','bad');return}
-  // Rotational inertia is estimated from both end masses and the beam. The scale factor
-  // keeps the classroom animation readable while preserving the torque/inertia relationship.
-  const a=arms(),inertia=(cfg().load*a.load*a.load+S.mass*a.effort*a.effort)*0.075+180;
-  S.alpha=clamp((t.net/inertia)*24,0.7,22);
-  S.omega=0;S.beamAngle=0;setPhase('rotating');
+function resize(){
+ const r=wrap.getBoundingClientRect();dpr=Math.min(window.devicePixelRatio||1,2);canvasW=Math.max(1,r.width);canvasH=Math.max(1,r.height);
+ canvas.width=Math.round(canvasW*dpr);canvas.height=Math.round(canvasH*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);
+ scale=Math.max(19,Math.min(48,canvasW/17,canvasH/10));
+ origin={x:canvasW*.49,y:canvasH*.73};
+ draw();
 }
-function launchLoad(){
-  const xRel=(LOAD_X-S.fulcrum)*Math.cos(STOP_ANGLE);
-  const yRel=(LOAD_X-S.fulcrum)*Math.sin(STOP_ANGLE);
-  const x=S.fulcrum+xRel,y=yRel;
-  // Tangential velocity at the left tip for clockwise rotation.
-  const vx=-S.omega*yRel*0.92;
-  const vy=S.omega*xRel*0.92;
-  S.flight={x,y,vx,vy,age:0};S.loadPos={x,y};setPhase('flight');
+function world(x,y){return{x:origin.x+x*scale,y:origin.y-y*scale};}
+function roundRect(c,x,y,w,h,r){c.beginPath();c.roundRect(x,y,w,h,r);}
+function drawGrid(){
+ ctx.fillStyle='#0b1120';ctx.fillRect(0,0,canvasW,canvasH);
+ const left=origin.x-10*scale,right=origin.x+10*scale,top=origin.y-9*scale,bottom=origin.y+2*scale;
+ ctx.lineWidth=1;ctx.strokeStyle='rgba(51,65,85,.34)';
+ for(let x=Math.floor((left-origin.x)/scale);x<=Math.ceil((right-origin.x)/scale);x++){let p=world(x,0).x;ctx.beginPath();ctx.moveTo(p,top);ctx.lineTo(p,bottom);ctx.stroke()}
+ for(let y=-9;y<=2;y++){let p=world(0,y).y;ctx.beginPath();ctx.moveTo(left,p);ctx.lineTo(right,p);ctx.stroke()}
+ ctx.strokeStyle='rgba(100,116,139,.5)';ctx.setLineDash([4,5]);ctx.beginPath();ctx.moveTo(0,origin.y);ctx.lineTo(canvasW,origin.y);ctx.stroke();ctx.setLineDash([]);
 }
-function resolveMiss(){if(S.phase!=='flight')return;const f=S.flight,g=cfg().target;
-  if(f.x>g.x+0.95){if(f.y>g.y+0.75){setPhase('overshot');setStatus('OVERSHOT — TOO HIGH / TOO FAR','bad')}else{setPhase('weak');setStatus('TOO WEAK — DID NOT REACH THE TARGET','warn')}}
-  else if(f.y<-.8||f.age>3.5){setPhase('weak');setStatus('TOO WEAK — DID NOT REACH THE TARGET','warn')}
-}
-function step(dt){
- if(S.phase==='dropping'){
-   S.dropV+=18*dt;S.dropY-=S.dropV*dt;
-   if(S.dropY<=0){S.dropY=0;launchPhysics()}
- } else if(S.phase==='rotating'){
-   S.omega-=S.alpha*dt;S.beamAngle+=S.omega*dt;
-   if(S.beamAngle<=STOP_ANGLE){S.beamAngle=STOP_ANGLE;launchLoad()}
- } else if(S.phase==='flight'&&S.flight){
-   const f=S.flight,sub=Math.max(1,Math.ceil(dt/0.004)),h=dt/sub;
-   for(let i=0;i<sub&&S.phase==='flight';i++){
-     f.x+=f.vx*h;f.y+=f.vy*h;f.vy-=GRAVITY*h;f.age+=h;S.loadPos={x:f.x,y:f.y};
-     const g=cfg().target,loadHalf=.34,goalHalf=.575;
-     // AABB intersection is evaluated on every physics substep, not only at render frames.
-     const overlap=f.x+loadHalf>=g.x-goalHalf&&f.x-loadHalf<=g.x+goalHalf&&f.y+loadHalf>=g.y-goalHalf&&f.y-loadHalf<=g.y+goalHalf;
-     if(overlap){S.phase='won';setPhase('won');setStatus('GOAL HIT! — LEVERAGE SUCCESS','good');S.goals++;$('goalsBadge').textContent=`Goals: ${S.goals}`;$('nextLevel').classList.remove('hidden');break}
-     if(f.x>g.x+1.0||f.y<-.8||f.age>3.5||f.x>12||f.x< -12)resolveMiss();
-   }
- }
-}
-function resize(){const r=canvas.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,2);canvas.width=Math.max(1,Math.round(r.width*dpr));canvas.height=Math.max(1,Math.round(r.height*dpr));ctx.setTransform(dpr,0,0,dpr,0,0);S.world=makeWorld(r.width,r.height);draw()}
-function makeWorld(w,h){const scale=clamp(Math.min(w/17,h/11),22,48);return {w,h,scale,ox:w*.49,oy:h*.70}}
-function toScreen(x,y){const q=S.world;return {x:q.ox+x*q.scale,y:q.oy-y*q.scale}}
-function fromScreen(x,y){const q=S.world;return {x:(x-q.ox)/q.scale,y:(q.oy-y)/q.scale}}
-function line(x1,y1,x2,y2,color,width=1){ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke()}
-function roundRect(x,y,w,h,r,fill,stroke){ctx.beginPath();ctx.roundRect(x,y,w,h,r);if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1.5;ctx.stroke()}}
-function drawGrid(){const q=S.world;ctx.fillStyle='#0b1120';ctx.fillRect(0,0,q.w,q.h);ctx.strokeStyle='rgba(56,189,248,.10)';ctx.lineWidth=1;const step=q.scale;for(let x=q.ox%step;x<q.w;x+=step){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,q.h);ctx.stroke()}for(let y=q.oy%step;y<q.h;y+=step){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(q.w,y);ctx.stroke()}ctx.fillStyle='rgba(148,163,184,.22)';for(let gx=-20;gx<=20;gx++)for(let gy=-12;gy<=12;gy++){const p=toScreen(gx,gy);ctx.beginPath();ctx.arc(p.x,p.y,1.35,0,Math.PI*2);ctx.fill()}}
-function drawBeam(){const q=S.world,angle=S.beamAngle;const pivot=toScreen(S.fulcrum,0);ctx.save();ctx.translate(pivot.x,pivot.y);ctx.rotate(-angle); // canvas y-axis is inverted
- const sc=q.scale;const x1=(LOAD_X-S.fulcrum)*sc,x2=(CW_X-S.fulcrum)*sc;
- // Technic beam body with stud holes
- roundRect(-6*sc,-.19*sc,12*sc,.38*sc,Math.max(4,.12*sc),'#475569','#94a3b8');
- for(let s=-5.5;s<=5.5;s+=1){ctx.beginPath();ctx.arc(s*sc,0,.115*sc,0,Math.PI*2);ctx.fillStyle='#0b1120';ctx.fill();ctx.strokeStyle='#94a3b8';ctx.lineWidth=1.2;ctx.stroke()}
- // Reinforced end caps
- roundRect(x1-.22*sc,-.25*sc,.44*sc,.5*sc,4,'#334155','#cbd5e1');roundRect(x2-.22*sc,-.25*sc,.44*sc,.5*sc,4,'#334155','#cbd5e1');
+function drawBeam(){
+ const p=world(fulcrum,0),ang=beamAngle;
+ const point=(local)=>({x:p.x+local*Math.cos(ang)*scale,y:p.y+local*Math.sin(ang)*scale});
+ const left=point(-5),right=point(5),load=point(-5),cw=point(5);
+ // beam shadow and Technic beam
+ ctx.save();ctx.lineCap='round';
+ ctx.strokeStyle='#020617';ctx.lineWidth=scale*.43;ctx.beginPath();ctx.moveTo(left.x+2,left.y+5);ctx.lineTo(right.x+2,right.y+5);ctx.stroke();
+ ctx.strokeStyle='#64748b';ctx.lineWidth=scale*.36;ctx.beginPath();ctx.moveTo(left.x,left.y);ctx.lineTo(right.x,right.y);ctx.stroke();
+ ctx.strokeStyle='#cbd5e1';ctx.lineWidth=scale*.045;ctx.beginPath();ctx.moveTo(left.x,left.y-scale*.07);ctx.lineTo(right.x,right.y-scale*.07);ctx.stroke();
+ for(let i=0;i<=10;i++){const q=point(-5+i);ctx.beginPath();ctx.fillStyle='#0f172a';ctx.arc(q.x,q.y,scale*.105,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#94a3b8';ctx.lineWidth=1.2;ctx.stroke();ctx.beginPath();ctx.fillStyle='#334155';ctx.arc(q.x,q.y,scale*.045,0,Math.PI*2);ctx.fill()}
+ // fulcrum triangle
+ ctx.beginPath();ctx.moveTo(p.x,p.y+scale*.13);ctx.lineTo(p.x-scale*.65,p.y+scale*1.18);ctx.lineTo(p.x+scale*.65,p.y+scale*1.18);ctx.closePath();ctx.fillStyle='#475569';ctx.fill();ctx.strokeStyle='#94a3b8';ctx.lineWidth=2;ctx.stroke();
+ ctx.fillStyle='#cbd5e1';ctx.fillRect(p.x-scale*.76,p.y+scale*1.15,scale*1.52,scale*.17);
+ // load block
+ drawWeight(load.x,load.y,level().load,'#38bdf8','LOAD');
+ // counterweight block before/after
+ if(phase==='ready'||phase==='dropping')drawWeight(cw.x,cw.y,mass,'#fbbf24','EFFORT');
  ctx.restore();
- // Fixed load at left tip, if not launched
- if(!S.flight||!['flight','won','weak','overshot'].includes(S.phase)){const lx=S.fulcrum+(LOAD_X-S.fulcrum)*Math.cos(angle),ly=(LOAD_X-S.fulcrum)*Math.sin(angle);drawBrick(lx,ly,angle,'#f59e0b',`${cfg().load}g`,false);}
- // Counterweight appears above, then seated at right end
- if(S.phase==='dropping'){const p=toScreen(CW_X,S.dropY+0.7);drawWeightAt(p.x,p.y,0,'#38bdf8',`${S.mass}g`)}else if(S.beamAngle!==0){const cx=S.fulcrum+(CW_X-S.fulcrum)*Math.cos(angle),cy=(CW_X-S.fulcrum)*Math.sin(angle);drawBrick(cx,cy,angle,'#38bdf8',`${S.mass}g`,true)}else{drawBrick(CW_X,0,0,'#38bdf8',`${S.mass}g`,true)}
- // Fulcrum triangular support
- const fp=toScreen(S.fulcrum,0);ctx.fillStyle='#64748b';ctx.strokeStyle='#cbd5e1';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(fp.x,fp.y+q.scale*.12);ctx.lineTo(fp.x-q.scale*.62,fp.y+q.scale*1.05);ctx.lineTo(fp.x+q.scale*.62,fp.y+q.scale*1.05);ctx.closePath();ctx.fill();ctx.stroke();roundRect(fp.x-q.scale*.25,fp.y+q.scale*.95,q.scale*.5,q.scale*.16,3,'#334155','#94a3b8');
- // Fulcrum handle
- ctx.beginPath();ctx.arc(fp.x,fp.y-q.scale*.28,Math.max(7,q.scale*.17),0,Math.PI*2);ctx.fillStyle='#38bdf8';ctx.fill();ctx.strokeStyle='#e0f2fe';ctx.lineWidth=2;ctx.stroke();
 }
-function drawBrick(x,y,angle,color,label,isWeight){const p=toScreen(x,y),sc=S.world.scale;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(-angle);const w=sc*.78,h=sc*.62;roundRect(-w/2,-h-.12*sc,w,h,5,color,'#e2e8f0');for(let i=-1;i<=1;i++){ctx.beginPath();ctx.arc(i*w*.27,-h-.12*sc,sc*.075,0,Math.PI*2);ctx.fillStyle='#f8fafc';ctx.fill()}ctx.fillStyle='#0f172a';ctx.font=`700 ${Math.max(9,sc*.19)}px Inter`;ctx.textAlign='center';ctx.fillText(label,0,-h*.42);ctx.restore()}
-function drawWeightAt(x,y,angle,color,label){const sc=S.world.scale;ctx.save();ctx.translate(x,y);ctx.rotate(-angle);roundRect(-sc*.38,-sc*.31,sc*.76,sc*.62,5,color,'#e0f2fe');for(let i=-1;i<=1;i++){ctx.beginPath();ctx.arc(i*sc*.2,-sc*.31,sc*.07,0,Math.PI*2);ctx.fillStyle='#e0f2fe';ctx.fill()}ctx.fillStyle='#082f49';ctx.font=`700 ${Math.max(9,sc*.18)}px Inter`;ctx.textAlign='center';ctx.fillText(label,0,sc*.07);ctx.restore()}
-function drawTarget(){const g=cfg().target,sc=S.world.scale,p=toScreen(g.x,g.y),half=.575*sc;const won=S.phase==='won';ctx.save();ctx.setLineDash([5,4]);ctx.lineWidth=2;ctx.strokeStyle=won?'#10b981':'#fbbf24';ctx.fillStyle=won?'rgba(16,185,129,.18)':'rgba(251,191,36,.09)';ctx.fillRect(p.x-half,p.y-half,half*2,half*2);ctx.strokeRect(p.x-half,p.y-half,half*2,half*2);ctx.setLineDash([]);ctx.fillStyle=won?'#6ee7b7':'#fcd34d';ctx.font=`700 ${Math.max(10,sc*.22)}px Inter`;ctx.textAlign='center';ctx.fillText(cfg().targetLabel,p.x,p.y-half-8);ctx.font=`500 ${Math.max(9,sc*.17)}px 'JetBrains Mono'`;ctx.fillText(`(${g.x.toFixed(1)}, ${g.y.toFixed(1)})`,p.x,p.y+half+14);ctx.restore()}
-function drawFlight(){if(!S.flight)return;const p=toScreen(S.flight.x,S.flight.y),sc=S.world.scale;drawWeightAt(p.x,p.y,0,'#f59e0b',`${cfg().load}g`)}
-function drawDimension(){const sc=S.world.scale,p1=toScreen(LOAD_X,-1.2),p2=toScreen(CW_X,-1.2);line(p1.x,p1.y,p2.x,p2.y,'rgba(148,163,184,.45)',1);const a=arms();ctx.fillStyle='#94a3b8';ctx.font=`600 ${Math.max(9,sc*.18)}px 'JetBrains Mono'`;ctx.textAlign='center';const mid1=toScreen((LOAD_X+S.fulcrum)/2,-1.55),mid2=toScreen((CW_X+S.fulcrum)/2,-1.55);ctx.fillText(`${a.load.toFixed(1)}s`,mid1.x,mid1.y);ctx.fillText(`${a.effort.toFixed(1)}s`,mid2.x,mid2.y);}
-function draw(){if(!S.world)return;const q=S.world;ctx.clearRect(0,0,q.w,q.h);drawGrid();drawTarget();drawBeam();drawDimension();drawFlight();const p=toScreen(0,-2.25);ctx.fillStyle='#64748b';ctx.font=`600 ${Math.max(10,q.scale*.2)}px Inter`;ctx.textAlign='center';ctx.fillText('LEVER BEAM · 12 STUDS',p.x,p.y);}
-function loop(now){const dt=Math.min(.032,(now-(S.last||now))/1000);S.last=now;if(dt>0)step(dt);draw();S.raf=requestAnimationFrame(loop)}
-function pointerPos(e){const r=canvas.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top}}
-canvas.addEventListener('pointerdown',e=>{if(S.phase!=='ready'&&S.phase!=='weak'&&S.phase!=='overshot')return;const p=pointerPos(e),f=toScreen(S.fulcrum,0);if(Math.hypot(p.x-f.x,p.y-(f.y-S.world.scale*.28))<Math.max(24,S.world.scale*.5)){S.dragging=true;canvas.setPointerCapture(e.pointerId);e.preventDefault()}});
-canvas.addEventListener('pointermove',e=>{const p=pointerPos(e),w=fromScreen(p.x,p.y);$('coords').textContent=`(${w.x.toFixed(1)}, ${w.y.toFixed(1)})`;if(S.dragging){const x=fromScreen(p.x,S.world.oy).x;S.fulcrum=clamp(Math.round(x*2)/2,-3.5,3.5);updateUI()}});
-canvas.addEventListener('pointerup',()=>{S.dragging=false});canvas.addEventListener('pointercancel',()=>{S.dragging=false});
-$('fulcrumSlider').addEventListener('input',e=>{if(S.phase==='ready'||S.phase==='weak'||S.phase==='overshot'){S.fulcrum=Number(e.target.value);updateUI()}});
-$('massSlider').addEventListener('input',e=>{if(S.phase==='ready'||S.phase==='weak'||S.phase==='overshot'){S.mass=Number(e.target.value);updateUI()}});
-$('dropBtn').addEventListener('click',drop);$('retryBtn').addEventListener('click',resetAttempt);$('resetAll').addEventListener('click',resetAll);
-document.querySelectorAll('[data-level]').forEach(b=>b.addEventListener('click',()=>selectLevel(Number(b.dataset.level))));document.querySelectorAll('[data-quick]').forEach(b=>b.addEventListener('click',()=>selectLevel(Number(b.dataset.quick))));
-$('nextLevel').addEventListener('click',()=>{if(S.level===3)resetAll();else selectLevel(S.level+1)});
-window.addEventListener('resize',resize);
-// Keep range and canvas interaction in sync when a new level is selected.
-selectLevel(0);resize();S.raf=requestAnimationFrame(loop);
+function drawWeight(x,y,g,color,label){
+ const w=scale*.9,h=scale*.7;
+ ctx.save();ctx.shadowColor=color;ctx.shadowBlur=9;roundRect(ctx,x-w/2,y-h-2,w,h,5);ctx.fillStyle=color;ctx.fill();ctx.shadowBlur=0;
+ ctx.strokeStyle='#f8fafc';ctx.lineWidth=1.2;ctx.stroke();
+ ctx.fillStyle='#0f172a';ctx.font=`700 ${Math.max(9,scale*.19)}px Inter`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(label,x,y-h/2-1);
+ ctx.font=`600 ${Math.max(8,scale*.16)}px "JetBrains Mono"`;ctx.fillText(`${g}g`,x,y-h*.18);
+ ctx.restore();
+}
+function drawTarget(){
+ const L=level(),p=world(L.goalX,L.goalY),s=L.goalSize*scale;
+ const won=phase==='won';
+ ctx.save();ctx.setLineDash([5,4]);ctx.lineWidth=2;ctx.strokeStyle=won?'#34d399':'#fbbf24';ctx.fillStyle=won?'rgba(16,185,129,.18)':'rgba(251,191,36,.08)';
+ ctx.fillRect(p.x-s/2,p.y-s/2,s,s);ctx.strokeRect(p.x-s/2,p.y-s/2,s,s);ctx.setLineDash([]);
+ ctx.beginPath();ctx.moveTo(p.x-s*.75,p.y);ctx.lineTo(p.x+s*.75,p.y);ctx.moveTo(p.x,p.y-s*.75);ctx.lineTo(p.x,p.y+s*.75);ctx.strokeStyle=won?'rgba(52,211,153,.6)':'rgba(251,191,36,.45)';ctx.stroke();
+ ctx.fillStyle=won?'#6ee7b7':'#fcd34d';ctx.font='700 11px Inter';ctx.textAlign='center';ctx.fillText(L.goalLabel,p.x,p.y-s*.78-9);
+ ctx.font='10px "JetBrains Mono"';ctx.fillStyle='#94a3b8';ctx.fillText(`(${L.goalX.toFixed(1)}, ${L.goalY.toFixed(1)})`,p.x,p.y+s*.82+13);
+ ctx.restore();
+}
+function drawFlight(){
+ if(!flight)return;
+ const p=world(flight.x,flight.y);drawWeight(p.x,p.y,level().load,'#38bdf8','LOAD');
+}
+function drawTrajectoryHint(){
+ if(phase!=='ready')return;
+ const L=level(),start={x:-5,y:0},target={x:L.goalX,y:L.goalY};
+ const a=world(start.x,start.y),b=world(target.x,target.y);
+ ctx.save();ctx.setLineDash([3,7]);ctx.strokeStyle='rgba(56,189,248,.26)';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(a.x,a.y-scale*.4);ctx.quadraticCurveTo((a.x+b.x)/2,a.y-scale*3.2,b.x,b.y);ctx.stroke();ctx.restore();
+}
+function draw(){
+ if(!ctx)return;drawGrid();drawTarget();drawTrajectoryHint();drawBeam();drawFlight();
+ // labels and dimension guides
+ const loadP=world(-5,0),fulP=world(fulcrum,0),effP=world(5,0);
+ ctx.save();ctx.font='10px "JetBrains Mono"';ctx.textAlign='center';ctx.fillStyle='#94a3b8';
+ ctx.fillText('LOAD END',loadP.x,loadP.y+scale*.62);ctx.fillText('FULCRUM',fulP.x,fulP.y+scale*1.48);ctx.fillText('EFFORT END',effP.x,effP.y+scale*.62);
+ ctx.strokeStyle='rgba(148,163,184,.5)';ctx.setLineDash([3,4]);ctx.beginPath();ctx.moveTo(loadP.x,loadP.y+scale*.85);ctx.lineTo(fulP.x,fulP.y+scale*.85);ctx.moveTo(fulP.x,fulP.y+scale*.85);ctx.lineTo(effP.x,effP.y+scale*.85);ctx.stroke();ctx.setLineDash([]);
+ ctx.fillStyle='#7dd3fc';ctx.fillText(`${loadArm().toFixed(1)} s`,(loadP.x+fulP.x)/2,loadP.y+scale*1.08);
+ ctx.fillStyle='#fbbf24';ctx.fillText(`${effortArm().toFixed(1)} s`,(fulP.x+effP.x)/2,effP.y+scale*1.08);
+ ctx.restore();
+}
+function loadArm(){return Math.abs(fulcrum+5)}
+function effortArm(){return Math.abs(5-fulcrum)}
+function torques(){return{load:level().load*loadArm(),effort:mass*effortArm()}}
+function updateTelemetry(){
+ const t=torques(),ma=effortArm()/Math.max(.01,loadArm());
+ ui.fValue.textContent=`${fulcrum<0?'−':''}${Math.abs(fulcrum).toFixed(1)} s`;ui.mValue.textContent=`${mass} g`;
+ ui.loadArm.textContent=`${loadArm().toFixed(1)} s`;ui.effortArm.textContent=`${effortArm().toFixed(1)} s`;
+ ui.loadMass.textContent=`${level().load} g`;ui.loadTorque.textContent=fmt(t.load);ui.effortTorque.textContent=fmt(t.effort);ui.ma.textContent=`${ma.toFixed(2)}×`;
+ ui.status.textContent=({ready:'Ready',dropping:'Dropping / Launching',won:'Goal Hit!',weak:'Too Weak',overshot:'Overshot'})[phase]||'Ready';
+ ui.drop.disabled=phase!=='ready';ui.fSlider.disabled=phase!=='ready';ui.mSlider.disabled=phase!=='ready';
+ draw();
+}
+function setBanner(message,type='info'){
+ ui.banner.textContent=message;ui.banner.className=`banner ${type}`;
+}
+function hideBanner(){ui.banner.classList.add('hidden')}
+function resetAttempt(){
+ phase='ready';flight=null;beamAngle=0;beamVelocity=0;hideBanner();ui.next.classList.add('hidden');updateTelemetry();
+}
+function loadLevel(i){
+ levelIndex=Math.max(0,Math.min(levels.length-1,i));const L=level();
+ fulcrum=L.fulcrum;mass=L.mass;
+ ui.levelName.textContent=`Level ${levelIndex+1} · ${L.name}`;ui.hint.textContent=L.hint;
+ ui.fSlider.value=fulcrum;ui.mSlider.min=L.min;ui.mSlider.max=L.max;ui.mSlider.value=mass;
+ ui.massMin.textContent=`${L.min} g`;ui.massMax.textContent=`${L.max} g`;ui.footer.textContent=`Load ${L.load} g · Target ${levelIndex+1} of 4`;
+ document.querySelectorAll('.level-btn').forEach(b=>b.classList.toggle('active',Number(b.dataset.level)===levelIndex));
+ resetAttempt();
+}
+function finish(result){
+ phase=result;
+ if(result==='won'){
+  goals++;ui.goals.textContent=`Goals: ${goals}`;setBanner('GOAL HIT! — GREAT LEVER DESIGN','good');
+  ui.next.textContent=levelIndex===3?'Play Again ↺':'Next Level →';ui.next.classList.remove('hidden');
+ }else if(result==='weak'){
+  setBanner('TOO WEAK — NEED MORE TORQUE','bad');
+ }else{
+  setBanner('OVERSHOT — TOO HIGH / FAR','bad');
+ }
+ updateTelemetry();
+}
+function launch(){
+ if(phase!=='ready')return;
+ const t=torques(),net=t.effort-t.load;
+ if(net<=0){finish('weak');return}
+ phase='dropping';updateTelemetry();
+ // The torque surplus drives the lever's angular acceleration. The left end
+ // rises as the right end falls; a portion of the tip speed becomes launch speed.
+ const ratio=net/level().load;
+ const speed=Math.max(3.2,Math.min(15.5,3.0+Math.sqrt(ratio)*4.1));
+ const vx=speed*.47,vy=speed*.91;
+ flight={x:-5,y:.45,vx,vy,age:0};
+ beamVelocity=1.7+Math.min(2.5,ratio*.16);
+ setBanner('COUNTERWEIGHT RELEASED','info');
+ let t0=performance.now();
+ function animateDrop(now){
+  if(phase!=='dropping')return;
+  const dt=Math.min(.035,(now-t0)/1000);t0=now;
+  beamAngle=Math.min(.42,beamAngle+beamVelocity*dt);
+  if(beamAngle>=.42){phase='flight';ui.status.textContent='Launching';}
+  draw();
+  if(phase==='dropping')requestAnimationFrame(animateDrop);
+ }
+ requestAnimationFrame(animateDrop);
+}
+function updateFlight(dt){
+ if(!flight)return;
+ const L=level(),f=flight;f.age+=dt;f.x+=f.vx*dt;f.y+=f.vy*dt;f.vy-=12.5*dt;
+ // AABB collision between the load block and the target square.
+ const halfLoad=.43,halfGoal=L.goalSize/2;
+ const hit=Math.abs(f.x-L.goalX)<=halfLoad+halfGoal && Math.abs(f.y-L.goalY)<=halfLoad+halfGoal;
+ if(hit){finish('won');return}
+ if(f.x>L.goalX+halfGoal+halfLoad || f.age>3.2){
+  finish(f.y>L.goalY+halfGoal?'weak':'overshot');return
+ }
+ if(f.y<-.5){finish('weak');return}
+}
+function loop(now){
+ const dt=Math.min(.035,(now-(last||now))/1000);last=now;
+ if(phase==='flight'){updateFlight(dt);draw()}
+ animation=requestAnimationFrame(loop);
+}
+ui.fSlider.addEventListener('input',e=>{fulcrum=Number(e.target.value);updateTelemetry()});
+ui.mSlider.addEventListener('input',e=>{mass=Number(e.target.value);updateTelemetry()});
+ui.drop.addEventListener('click',launch);
+ui.retry.addEventListener('click',resetAttempt);
+$('globalReset').addEventListener('click',()=>{goals=0;ui.goals.textContent='Goals: 0';loadLevel(0)});
+ui.next.addEventListener('click',()=>{loadLevel(levelIndex===3?0:levelIndex+1)});
+document.querySelectorAll('.level-btn').forEach(b=>b.addEventListener('click',()=>loadLevel(Number(b.dataset.level))));
+window.addEventListener('keydown',e=>{if(e.key.toLowerCase()==='r'){resetAttempt()}});
+canvas.addEventListener('pointermove',e=>{
+ const r=canvas.getBoundingClientRect(),x=(e.clientX-r.left-origin.x)/scale,y=(origin.y-(e.clientY-r.top))/scale;
+ ui.coords.textContent=`(${Math.round(x)}, ${Math.round(y)})`;
+});
+canvas.addEventListener('pointerleave',()=>ui.coords.textContent='(—, —)');
+if('ResizeObserver'in window)new ResizeObserver(resize).observe(wrap);else window.addEventListener('resize',resize);
+loadLevel(0);resize();requestAnimationFrame(loop);
 })();
 </script>
 </body>
