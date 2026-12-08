@@ -1,217 +1,379 @@
 <!DOCTYPE html>
 <html lang="en" class="dark">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>LEGO Technic Lever Lab</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#090e1a">
+<title>LEGO® Technic Seesaw Launcher Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
 <script src="https://cdn.tailwindcss.com/3.4.17"></script>
 <script>tailwind.config={darkMode:'class',theme:{extend:{fontFamily:{sans:['Inter','system-ui','sans-serif'],mono:['JetBrains Mono','monospace']}}}}</script>
 <style>
-:root{color-scheme:dark;font-size:clamp(15px,.35vw + 13px,17px)}
-*{box-sizing:border-box}html,body{height:100%;margin:0;background:#090e1a;color:#f8fafc;overflow:hidden}
-button,label,input{cursor:pointer}button:focus-visible,input:focus-visible{outline:2px solid #f8fafc;outline-offset:2px}
-input[type=range]{appearance:none;background:transparent;width:100%;touch-action:pan-y}
-input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:999px;background:#1e293b;border:1px solid #64748b}
-input[type=range]::-webkit-slider-thumb{appearance:none;width:18px;height:18px;border-radius:50%;background:#f8fafc;border:2px solid #0f172a;margin-top:-7px}
-#stage{touch-action:pan-y}
+:root{color-scheme:dark;font-size:clamp(15px,.35vw + 13px,17px);--bg:#090e1a;--panel:#0f172a;--line:#263449;--cyan:#38bdf8;--amber:#fbbf24}
+*{box-sizing:border-box}
+html,body{height:100%;width:100%;margin:0;overflow:hidden;background:var(--bg);color:#f8fafc;overscroll-behavior:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+button,label,input{cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid #f8fafc;outline-offset:2px}
+button:disabled{opacity:.45;cursor:not-allowed}
 .mono{font-family:'JetBrains Mono',monospace;font-variant-numeric:tabular-nums}
+.mode-tab{padding:.45rem .8rem;border-radius:.4rem;font-size:.84rem;font-weight:700;min-height:40px}
 .mode-tab[aria-pressed=true]{background:#f1f5f9;color:#0f172a}
 .mode-tab[aria-pressed=false]{color:#cbd5e1;border:1px solid #334155}
-.mode-tab{padding:.42rem .8rem;border-radius:.4rem;font-size:.86rem;font-weight:600}
-.control-card{background:#0f172a;border:1px solid #263449;border-radius:.55rem;padding:.7rem}
-.metric{background:#0b1425;border:1px solid #263449;border-radius:.5rem;padding:.65rem}
-@media(max-width:767px){html,body{height:100%;overflow:auto}#app{min-height:100dvh;height:auto}#workspace{overflow:visible}aside{max-height:none!important}#stage-wrap{min-height:310px}}
-@media(pointer:coarse){button{min-height:42px}input[type=range]{min-height:38px}input[type=range]::-webkit-slider-thumb{width:26px;height:26px;margin-top:-11px}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.control-card{background:#0f172a;border:1px solid #263449;border-radius:.65rem;padding:.7rem}
+.metric{background:#0b1425;border:1px solid #263449;border-radius:.55rem;padding:.55rem .7rem}
+input[type=range]{appearance:none;background:transparent;width:100%;touch-action:pan-y;min-height:34px}
+input[type=range]::-webkit-slider-runnable-track{height:7px;border-radius:999px;background:#1e293b;border:1px solid #64748b}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:22px;height:22px;border-radius:50%;background:#f8fafc;border:3px solid #0f172a;margin-top:-8px;box-shadow:0 0 0 1px #94a3b8}
+#game-canvas{display:block;width:100%;height:100%;touch-action:none;overscroll-behavior:contain}
+#game-stage{touch-action:none;min-height:0}
+.action-btn{min-height:48px;border-radius:.55rem;padding:.7rem 1rem;font-weight:800;font-size:.95rem}
+.primary{background:#f1f5f9;color:#0f172a}
+.secondary{border:1px solid #475569;background:#111c30;color:#f8fafc}
+.pill{border:1px solid #334155;border-radius:999px;padding:.28rem .6rem;font-size:.72rem;font-weight:700;background:#0b1425}
+@media(max-width:767px){
+ html,body{height:100%;overflow:hidden}
+ #app{height:100dvh;height:100svh}
+ header{padding-top:max(.45rem,env(safe-area-inset-top));padding-bottom:.45rem}
+ #workspace{display:flex;flex-direction:column;min-height:0}
+ #visual-panel{flex:0 0 43%;min-height:205px}
+ #control-panel{flex:1;min-height:0;max-height:none;overflow-y:auto;padding-bottom:max(.8rem,env(safe-area-inset-bottom));overscroll-behavior:contain}
+ #game-stage{min-height:0}
+ footer{padding-bottom:max(.4rem,env(safe-area-inset-bottom))}
+ .action-btn{min-height:52px}
+}
+@media(min-width:768px){
+ #visual-panel{min-width:0}
+ #control-panel{width:350px;max-width:38vw}
+}
+@media(pointer:coarse){
+ button{min-height:44px}
+ input[type=range]{min-height:44px}
+ input[type=range]::-webkit-slider-thumb{width:28px;height:28px;margin-top:-11px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body class="font-sans antialiased">
 <div id="app" class="flex flex-col h-[100dvh] w-full overflow-hidden">
-<header class="shrink-0 border-b border-slate-800 bg-slate-950 px-4 py-2 flex flex-wrap items-center justify-between gap-3 z-20">
-  <div class="font-semibold text-white">LEGO® Technic Lever Lab</div>
-  <nav class="flex flex-wrap gap-1" aria-label="Lever type">
-    <button class="mode-tab" data-mode="first" aria-pressed="true">First-class</button>
-    <button class="mode-tab" data-mode="second" aria-pressed="false">Second-class</button>
-    <button class="mode-tab" data-mode="third" aria-pressed="false">Third-class</button>
+<header class="shrink-0 border-b border-slate-800 bg-slate-950 px-4 py-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 z-20">
+  <div class="min-w-0">
+    <div class="font-bold text-white text-sm sm:text-base">LEGO® Technic Seesaw Lab</div>
+    <div class="text-xs text-slate-400 hidden sm:block">A little push. A big launch.</div>
+  </div>
+  <nav class="flex gap-1" aria-label="Game mode">
+    <button class="mode-tab" data-mode="challenge" aria-pressed="true">Play</button>
+    <button class="mode-tab" data-mode="free" aria-pressed="false">Free play</button>
   </nav>
-  <button id="reset" class="px-3 py-1.5 rounded-md text-sm font-semibold text-slate-100 border border-slate-600 hover:bg-slate-800">Reset</button>
+  <button id="reset" class="px-3 py-2 rounded-md text-sm font-bold text-slate-100 border border-slate-600 hover:bg-slate-800">Reset</button>
 </header>
+
 <div id="workspace" class="flex-1 min-h-0 flex flex-col md:flex-row overflow-hidden">
-<main class="flex-1 min-w-0 min-h-[250px] flex flex-col bg-[#0b1120]">
-  <div class="shrink-0 px-4 py-2 border-b border-slate-800 flex items-center justify-between gap-3 text-xs text-slate-400">
-    <div><span id="mode-name" class="text-sm font-semibold text-white">First-class lever</span><span class="hidden sm:inline ml-3">Move the sliders to change the lever setup</span></div>
-    <div class="mono" id="scale-label">Beam length: 8 units</div>
-  </div>
-  <div id="stage-wrap" class="flex-1 min-h-0 relative">
-    <canvas id="stage" class="block w-full h-full" role="img" aria-label="Interactive lever diagram"></canvas>
-    <div class="absolute top-3 left-3 flex gap-2 text-xs">
-      <span class="rounded border border-slate-700 bg-slate-950/90 px-2 py-1 text-sky-300">EFFORT</span>
-      <span class="rounded border border-slate-700 bg-slate-950/90 px-2 py-1 text-amber-300">LOAD</span>
+  <main id="visual-panel" class="flex-1 min-h-0 flex flex-col bg-[#0b1120]">
+    <div class="shrink-0 px-3 sm:px-4 py-2 border-b border-slate-800 flex items-center justify-between gap-2">
+      <div class="min-w-0">
+        <div id="mission-title" class="text-sm font-bold text-white truncate">Level 1 · Help the robot!</div>
+        <div id="mission-subtitle" class="text-xs text-slate-400">Launch the ball into the basket.</div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <span id="level-pill" class="pill text-cyan-300">LEVEL 1 / 5</span>
+        <span id="stars" class="text-amber-300 text-sm" aria-label="Stars">☆☆☆</span>
+      </div>
     </div>
-    <div class="absolute bottom-3 left-3 right-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400 pointer-events-none">
-      <span>Illustration is schematic · distances are measured from the fulcrum</span>
-      <span id="balance-status" class="font-semibold text-emerald-300">Balanced at ideal effort</span>
+    <div id="game-stage" class="flex-1 relative min-h-0">
+      <canvas id="game-canvas" role="img" aria-label="Interactive seesaw launcher. Drag the blue effort handle and yellow fulcrum handle to set up the lever."></canvas>
+      <div class="absolute top-2 left-2 flex gap-1.5 pointer-events-none">
+        <span class="pill text-sky-300">PUSH</span><span class="pill text-amber-300">BALL</span><span class="pill text-slate-200">PIVOT</span>
+      </div>
+      <div id="toast" class="absolute left-1/2 -translate-x-1/2 top-11 px-3 py-2 rounded-lg bg-slate-950/95 border border-slate-700 text-sm font-semibold text-white text-center max-w-[90%] opacity-0 transition-opacity pointer-events-none">Try moving the pivot!</div>
+      <div class="absolute bottom-2 left-2 right-2 flex justify-between items-end gap-2 pointer-events-none">
+        <span class="text-xs text-slate-400">Drag the handles to change the setup</span>
+        <span id="flight-status" class="text-xs font-bold text-cyan-300 text-right">Ready to launch</span>
+      </div>
     </div>
-  </div>
-</main>
-<aside class="w-full md:w-[340px] shrink-0 border-t md:border-t-0 md:border-l border-slate-800 bg-slate-950 px-4 py-3 flex flex-col gap-3 overflow-y-auto max-h-[42dvh]">
-  <section class="flex flex-col gap-2">
-    <div class="flex items-center justify-between"><h2 class="text-sm font-semibold text-slate-100">Applied load</h2><output id="load-out" class="mono text-sm text-amber-300">20 N</output></div>
-    <input id="load" type="range" min="5" max="100" step="1" value="20">
-    <div class="flex justify-between text-xs text-slate-400"><span>5 N</span><span>100 N</span></div>
-  </section>
-  <section class="border-t border-slate-800 pt-3 flex flex-col gap-3">
-    <h2 class="text-sm font-semibold text-slate-100">Lever positions</h2>
-    <div><div class="flex justify-between text-sm"><label id="fulcrum-label" for="fulcrum">Fulcrum position</label><output id="fulcrum-out" class="mono text-slate-200">4.0</output></div><input id="fulcrum" type="range" min="1" max="7" step=".5" value="4"></div>
-    <div><div class="flex justify-between text-sm"><label for="load-pos">Load position</label><output id="load-pos-out" class="mono text-amber-300">1.5</output></div><input id="load-pos" type="range" min="0" max="8" step=".5" value="1.5"></div>
-    <div><div class="flex justify-between text-sm"><label for="effort-pos">Effort position</label><output id="effort-pos-out" class="mono text-sky-300">7.0</output></div><input id="effort-pos" type="range" min="0" max="8" step=".5" value="7"></div>
-    <p id="position-hint" class="text-xs leading-relaxed text-slate-400">The fulcrum is between the load and the effort.</p>
-  </section>
-  <section class="border-t border-slate-800 pt-3 flex flex-col gap-2">
-    <h2 class="text-sm font-semibold text-slate-100">Effort control</h2>
-    <div class="flex items-center justify-between"><label for="effort" class="text-sm">Applied effort</label><output id="effort-out" class="mono text-sm text-sky-300">6.0 N</output></div>
-    <input id="effort" type="range" min="0" max="100" step=".5" value="6">
-    <div class="flex justify-between text-xs text-slate-400"><span>0 N</span><span>100 N</span></div>
-    <div class="grid grid-cols-2 gap-2">
-      <button id="ideal" class="rounded-md bg-slate-100 text-slate-950 font-semibold text-sm py-2 hover:bg-white">Apply ideal effort</button>
-      <button id="animate" class="rounded-md border border-slate-600 text-slate-100 font-semibold text-sm py-2 hover:bg-slate-800">▶ Animate</button>
-    </div>
-  </section>
-  <section class="border-t border-slate-800 pt-3 flex flex-col gap-2">
-    <h2 class="text-sm font-semibold text-slate-100">Readout</h2>
-    <div class="metric"><div class="text-xs text-slate-400">Mechanical advantage (ideal)</div><div id="ma" class="mono text-2xl font-semibold text-white">3.67×</div></div>
-    <dl class="flex flex-col gap-1.5 text-sm">
-      <div class="flex justify-between"><dt class="text-slate-400">Load arm</dt><dd id="load-arm" class="mono text-amber-300">2.5 units</dd></div>
-      <div class="flex justify-between"><dt class="text-slate-400">Effort arm</dt><dd id="effort-arm" class="mono text-sky-300">3.0 units</dd></div>
-      <div class="flex justify-between"><dt class="text-slate-400">Ideal effort needed</dt><dd id="ideal-effort" class="mono text-white">16.7 N</dd></div>
-      <div class="flex justify-between"><dt class="text-slate-400">Load moment</dt><dd id="load-moment" class="mono text-amber-300">50 N·u</dd></div>
-      <div class="flex justify-between"><dt class="text-slate-400">Effort moment</dt><dd id="effort-moment" class="mono text-sky-300">50 N·u</dd></div>
-    </dl>
-  </section>
-  <p id="explanation" class="border-t border-slate-800 pt-3 text-sm leading-snug text-slate-300">A first-class lever has the fulcrum between the load and the effort. It can change the direction of the force.</p>
-</aside>
+  </main>
+
+  <aside id="control-panel" class="w-full shrink-0 border-t md:border-t-0 md:border-l border-slate-800 bg-slate-950 px-3 sm:px-4 py-3 flex flex-col gap-3 overflow-y-auto">
+    <section class="control-card flex flex-col gap-2">
+      <div class="flex items-center justify-between gap-2">
+        <h2 class="text-sm font-bold text-white">Your mission</h2>
+        <span id="target-distance" class="mono text-xs text-cyan-300">Target: 3 steps away</span>
+      </div>
+      <p id="mission-instruction" class="text-sm text-slate-300 leading-snug">Move the pivot and push point. Then launch the ball into the basket!</p>
+      <div class="flex items-center justify-between text-xs text-slate-400"><span>Score</span><span id="score" class="mono text-amber-300 font-bold">0 points</span></div>
+    </section>
+
+    <section class="flex flex-col gap-2">
+      <div class="flex items-center justify-between"><h2 class="text-sm font-bold text-slate-100">Set up your seesaw</h2><span class="text-xs text-slate-500">Drag or slide</span></div>
+      <div class="control-card">
+        <div class="flex justify-between items-center gap-2"><label for="pivot" class="text-sm font-semibold text-slate-200">🟡 Pivot position</label><output id="pivot-out" class="mono text-sm text-amber-300">50%</output></div>
+        <input id="pivot" type="range" min="25" max="75" step="1" value="50" aria-label="Pivot position">
+        <div class="flex justify-between text-xs text-slate-500"><span>Left</span><span>Right</span></div>
+      </div>
+      <div class="control-card">
+        <div class="flex justify-between items-center gap-2"><label for="push" class="text-sm font-semibold text-slate-200">🔵 Where you push</label><output id="push-out" class="mono text-sm text-sky-300">12%</output></div>
+        <input id="push" type="range" min="5" max="45" step="1" value="12" aria-label="Push position">
+        <div class="flex justify-between text-xs text-slate-500"><span>Far left</span><span>Near pivot</span></div>
+      </div>
+      <div class="control-card">
+        <div class="flex justify-between items-center gap-2"><label for="ball-weight" class="text-sm font-semibold text-slate-200">🟠 Ball weight</label><output id="weight-out" class="mono text-sm text-amber-300">Light</output></div>
+        <input id="ball-weight" type="range" min="1" max="3" step="1" value="1" aria-label="Ball weight">
+        <div class="flex justify-between text-xs text-slate-500"><span>Light</span><span>Heavy</span></div>
+      </div>
+    </section>
+
+    <section class="grid grid-cols-2 gap-2">
+      <button id="launch" class="action-btn primary">🚀 LAUNCH!</button>
+      <button id="next" class="action-btn secondary" disabled>Next level →</button>
+    </section>
+
+    <section class="grid grid-cols-3 gap-2">
+      <div class="metric"><div class="text-xs text-slate-400">Push power</div><div id="power-read" class="mono text-lg text-sky-300 font-bold">—</div></div>
+      <div class="metric"><div class="text-xs text-slate-400">Ball load</div><div id="load-read" class="mono text-lg text-amber-300 font-bold">1×</div></div>
+      <div class="metric"><div class="text-xs text-slate-400">Result</div><div id="result-read" class="text-sm text-white font-bold">Ready</div></div>
+    </section>
+
+    <section class="border-t border-slate-800 pt-3 flex flex-col gap-2">
+      <div class="flex items-center justify-between"><h2 class="text-sm font-bold text-slate-100">What did you discover?</h2><span class="text-xs text-slate-500">Quick tip</span></div>
+      <p id="learning-tip" class="text-sm text-slate-300 leading-snug">The pivot is the point where the seesaw turns. A longer push-side arm can give your push more turning power!</p>
+      <div class="flex flex-wrap gap-2 text-xs">
+        <span class="pill text-slate-200">PIVOT = FULCRUM</span>
+        <span class="pill text-sky-300">PUSH = EFFORT</span>
+        <span class="pill text-amber-300">BALL = LOAD</span>
+      </div>
+    </section>
+    <div class="text-xs text-slate-500 leading-relaxed">Try, observe, and try again. The game uses a simplified lever model to help you explore how distance from the pivot changes turning power.</div>
+  </aside>
 </div>
-<footer class="shrink-0 border-t border-slate-800 bg-slate-950 px-4 py-2 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
-  <div><span class="font-semibold text-slate-200">Lever principle</span><span class="ml-2">Effort × effort arm = Load × load arm</span></div>
-  <div>Ideal model · friction and beam weight ignored</div>
+<footer class="shrink-0 border-t border-slate-800 bg-slate-950 px-3 sm:px-4 py-2 flex items-center justify-between gap-2 text-xs text-slate-400">
+  <div><span class="font-semibold text-slate-200">Lever idea</span><span class="ml-2">Longer arm = more turning power</span></div>
+  <div class="mono">LEGO® TECHNIC · LEARN BY PLAYING</div>
 </footer>
 </div>
+
 <script>
 (() => {
-const $=id=>document.getElementById(id), canvas=$('stage'),ctx=canvas.getContext('2d');
-const S={mode:'first',load:20,fulcrum:4,loadPos:1.5,effortPos:7,effort:6,animated:false,phase:0,last:0};
-const descriptions={
- first:'A first-class lever has the fulcrum between the load and the effort. It can change the direction of the force.',
- second:'A second-class lever has the load between the fulcrum and the effort. The effort arm is longer, so it usually multiplies force.',
- third:'A third-class lever has the effort between the fulcrum and the load. It trades force advantage for greater movement and speed.'
-};
+'use strict';
+const $=id=>document.getElementById(id);
+const canvas=$('game-canvas'),ctx=canvas.getContext('2d');
+const levels=[
+ {target:.91,weight:1,pivot:50,push:12,title:'Help the robot!',sub:'A close basket. Can you make it?',tip:'The pivot is the point where the seesaw turns. A longer push-side arm can give your push more turning power.'},
+ {target:.93,weight:1,pivot:50,push:10,title:'A little farther!',sub:'The basket moved away. Try a longer push arm.',tip:'Move your push point farther from the pivot. A longer effort arm gives your push more turning power.'},
+ {target:.84,weight:2,pivot:50,push:10,title:'The heavy-ball challenge',sub:'This ball is heavier. Can you still launch it?',tip:'A heavier load needs more turning power. You can move the pivot closer to the ball to make the ball arm shorter.'},
+ {target:.87,weight:2,pivot:55,push:8,title:'Precision launch',sub:'The target is farther away. Experiment with the pivot!',tip:'Changing the pivot changes both arms. A shorter load arm and longer effort arm can make lifting easier.'},
+ {target:.85,weight:3,pivot:58,push:7,title:'The grand finale!',sub:'A heavy ball and a far-away target. You can do it!',tip:'You are using a first-class lever: the fulcrum sits between the effort and the load.'}
+];
+const S={mode:'challenge',level:0,pivot:50,push:12,weight:1,score:0,shots:0,stars:0,anim:null,phase:'ready',drag:null,toastTimer:null};
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-function setMode(m){
- S.mode=m;
- document.querySelectorAll('.mode-tab').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===m)));
- if(m==='first'){S.fulcrum=4;S.loadPos=1.5;S.effortPos=7}
- if(m==='second'){S.fulcrum=1;S.loadPos=3;S.effortPos=7}
- if(m==='third'){S.fulcrum=1;S.effortPos=3;S.loadPos=7}
- syncInputs();update();
+const level=()=>levels[S.level];
+function showToast(msg){const t=$('toast');t.textContent=msg;t.style.opacity='1';clearTimeout(S.toastTimer);S.toastTimer=setTimeout(()=>t.style.opacity='0',1900)}
+function updateControls(){
+ $('pivot').value=S.pivot;$('push').value=S.push;$('ball-weight').value=S.weight;
+ $('pivot-out').textContent=S.pivot+'%';$('push-out').textContent=S.push+'%';
+ $('weight-out').textContent=['','Light','Medium','Heavy'][S.weight];
+ $('load-read').textContent=S.weight+'×';
+ $('score').textContent=S.score+' points';
+ $('stars').textContent='★'.repeat(S.stars)+'☆'.repeat(3-S.stars);
+ $('level-pill').textContent=S.mode==='challenge'?`LEVEL ${S.level+1} / ${levels.length}`:'FREE PLAY';
+ $('mission-title').textContent=S.mode==='challenge'?`Level ${S.level+1} · ${level().title}`:'Free play · Make your own launch';
+ $('mission-subtitle').textContent=S.mode==='challenge'?level().sub:'Move the handles, change the weight and see what happens.';
+ $('mission-instruction').textContent=S.mode==='challenge'?'Set up the seesaw, then launch the ball into the basket!':'No levels, no pressure. Experiment with the lever!';
+ $('target-distance').textContent='Target: '+Math.round((targetX()-beamLeft())/((beamRight()-beamLeft())/10))+' steps away';
+ $('learning-tip').textContent=S.mode==='challenge'?level().tip:'Try moving the pivot closer to the ball. Does the ball become easier to lift?';
+ $('next').disabled=!(S.phase==='success'&&S.mode==='challenge'&&S.level<levels.length-1);
+ $('next').textContent=S.level===levels.length-1?'Finish!':'Next level →';
+ $('launch').disabled=S.phase==='flight';
+ $('flight-status').textContent=S.phase==='flight'?'Ball in the air!':S.phase==='success'?'Target hit!':'Ready to launch';
+ $('result-read').textContent=S.phase==='success'?'Hit!':S.phase==='miss'?'Miss':'Ready';
+ const arms=armsAndPower();$('power-read').textContent=Math.round(arms.ratio*100)+'%';
 }
-function syncInputs(){
- ['load','fulcrum','load-pos','effort-pos','effort'].forEach(id=>$(id).value=S[id.replace('-','').replace('loadpos','loadPos').replace('effortpos','effortPos')] ?? S[id]);
- // Explicit mapping keeps the control names readable.
- $('load').value=S.load;$('fulcrum').value=S.fulcrum;$('load-pos').value=S.loadPos;$('effort-pos').value=S.effortPos;$('effort').value=S.effort;
+function beamLeft(){return .07}
+function beamRight(){return .80}
+function targetX(){return S.mode==='challenge'?level().target:.78}
+function armsAndPower(){
+ const pivot=S.pivot/100,push=S.push/100,ball=.92;
+ const effortArm=Math.max(.05,pivot-push),loadArm=Math.max(.05,ball-pivot);
+ const ratio=(effortArm/loadArm)*(1/S.weight);
+ return {effortArm,loadArm,ratio,turn:effortArm/loadArm};
 }
-function geometry(){
- const la=Math.abs(S.loadPos-S.fulcrum),ea=Math.abs(S.effortPos-S.fulcrum);
- const ideal=ea>0?S.load*la/ea:Infinity,ma=la>0?ea/la:Infinity;
- const lm=S.load*la,em=S.effort*ea;
- return {la,ea,ideal,ma,lm,em,diff:em-lm};
+function syncMissionDefaults(){
+ if(S.mode==='challenge'){S.pivot=level().pivot;S.push=level().push;S.weight=level().weight}
+ updateControls();draw();
 }
-function update(){
- const g=geometry();
- $('mode-name').textContent=({first:'First-class lever',second:'Second-class lever',third:'Third-class lever'})[S.mode];
- $('load-out').textContent=S.load+' N';$('fulcrum-out').textContent=S.fulcrum.toFixed(1);
- $('load-pos-out').textContent=S.loadPos.toFixed(1);$('effort-pos-out').textContent=S.effortPos.toFixed(1);
- $('effort-out').textContent=S.effort.toFixed(1)+' N';
- $('ma').textContent=Number.isFinite(g.ma)?g.ma.toFixed(2)+'×':'∞';
- $('load-arm').textContent=g.la.toFixed(1)+' units';$('effort-arm').textContent=g.ea.toFixed(1)+' units';
- $('ideal-effort').textContent=Number.isFinite(g.ideal)?g.ideal.toFixed(1)+' N':'Not possible';
- $('load-moment').textContent=g.lm.toFixed(1)+' N·u';$('effort-moment').textContent=g.em.toFixed(1)+' N·u';
- $('explanation').textContent=descriptions[S.mode];
- let valid=S.mode==='first'?(S.loadPos<S.fulcrum&&S.effortPos>S.fulcrum)||(S.effortPos<S.fulcrum&&S.loadPos>S.fulcrum):
- S.mode==='second'?(S.fulcrum<S.loadPos&&S.loadPos<S.effortPos):(S.fulcrum<S.effortPos&&S.effortPos<S.loadPos);
- $('position-hint').textContent=valid?'Positions match this lever class.':'Positions do not match this lever class. Move the sliders to arrange the parts correctly.';
- $('position-hint').className='text-xs leading-relaxed '+(valid?'text-emerald-300':'text-amber-300');
- const balanced=Math.abs(g.diff)<Math.max(1,g.lm*.025);
- $('balance-status').textContent=balanced?'Balanced · moments are equal':g.diff>0?'Effort moment is greater':'Load moment is greater';
- $('balance-status').className='font-semibold '+(balanced?'text-emerald-300':'text-amber-300');
- draw();
+function setMode(mode){
+ S.mode=mode;S.level=0;S.score=0;S.stars=0;S.phase='ready';S.anim=null;
+ document.querySelectorAll('.mode-tab').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
+ $('next').style.display=mode==='challenge'?'block':'none';
+ syncMissionDefaults();showToast(mode==='challenge'?'Complete all five launch challenges!':'Free play: experiment with the seesaw!');
 }
 function resize(){
- const r=canvas.getBoundingClientRect(),dpr=window.devicePixelRatio||1;
- canvas.width=Math.max(1,Math.floor(r.width*dpr));canvas.height=Math.max(1,Math.floor(r.height*dpr));
+ const r=canvas.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,2);
+ canvas.width=Math.max(1,Math.round(r.width*dpr));canvas.height=Math.max(1,Math.round(r.height*dpr));
  ctx.setTransform(dpr,0,0,dpr,0,0);draw();
 }
-function rr(x,y,w,h,r,fill,stroke){
- ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1.5;ctx.stroke()}
+function roundRect(x,y,w,h,r,fill,stroke){
+ ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=fill;ctx.fill();
+ if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1.5;ctx.stroke()}
+}
+function drawBackground(w,h){
+ ctx.fillStyle='#0b1120';ctx.fillRect(0,0,w,h);
+ const gap=30;ctx.strokeStyle='rgba(71,85,105,.14)';ctx.lineWidth=1;
+ for(let x=0;x<w;x+=gap){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke()}
+ for(let y=0;y<h;y+=gap){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke()}
+ // ground
+ ctx.fillStyle='#111c30';ctx.fillRect(0,h*.79,w,h*.21);
+ ctx.strokeStyle='#334155';ctx.beginPath();ctx.moveTo(0,h*.79);ctx.lineTo(w,h*.79);ctx.stroke();
 }
 function draw(){
  const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;
- ctx.clearRect(0,0,w,h);ctx.fillStyle='#0b1120';ctx.fillRect(0,0,w,h);
- const spacing=32;ctx.strokeStyle='rgba(71,85,105,.15)';ctx.lineWidth=1;
- for(let x=0;x<w;x+=spacing){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke()}
- for(let y=0;y<h;y+=spacing){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke()}
- const left=Math.max(48,w*.09),right=Math.min(w-48,w*.91),beamY=h*.57,beamW=right-left;
- const px=u=>left+(u/8)*beamW,fx=px(S.fulcrum),lx=px(S.loadPos),ex=px(S.effortPos);
- const g=geometry(),net=clamp((g.diff/(Math.max(g.lm,g.em,1)))*.23,-.18,.18);
- const tilt=S.animated?Math.sin(S.phase)*.035:net;
- const angle=tilt;
- function point(x,y){return {x:fx+(x-fx)*Math.cos(angle)-(y-beamY)*Math.sin(angle),y:beamY+(x-fx)*Math.sin(angle)+(y-beamY)*Math.cos(angle)}}
- const p1=point(left,beamY),p2=point(right,beamY),pf=point(fx,beamY),pl=point(lx,beamY),pe=point(ex,beamY);
- // subtle measurement baseline
- ctx.setLineDash([4,6]);ctx.strokeStyle='#475569';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(left,beamY+60);ctx.lineTo(right,beamY+60);ctx.stroke();ctx.setLineDash([]);
- for(let i=0;i<=8;i++){let x=px(i);ctx.strokeStyle='#64748b';ctx.beginPath();ctx.moveTo(x,beamY+54);ctx.lineTo(x,beamY+66);ctx.stroke();ctx.fillStyle='#94a3b8';ctx.font='11px "JetBrains Mono"';ctx.textAlign='center';ctx.fillText(String(i),x,beamY+82)}
- // beam
- ctx.save();ctx.shadowColor='rgba(56,189,248,.16)';ctx.shadowBlur=16;
- ctx.beginPath();ctx.moveTo(p1.x,p1.y-10);ctx.lineTo(p2.x,p2.y-10);ctx.lineTo(p2.x,p2.y+10);ctx.lineTo(p1.x,p1.y+10);ctx.closePath();ctx.fillStyle='#64748b';ctx.fill();ctx.strokeStyle='#cbd5e1';ctx.lineWidth=1.5;ctx.stroke();ctx.restore();
- // Technic-style holes
- for(let i=0;i<=16;i++){const u=i/2,p=point(px(u),beamY);ctx.beginPath();ctx.arc(p.x,p.y,3.2,0,Math.PI*2);ctx.fillStyle='#1e293b';ctx.fill();ctx.strokeStyle='#94a3b8';ctx.lineWidth=.8;ctx.stroke()}
+ ctx.clearRect(0,0,w,h);drawBackground(w,h);
+ const left=w*beamLeft(),right=w*beamRight(),pivotX=w*S.pivot/100,pushX=w*S.push/100,ballX=w*.80;
+ const baseY=h*.61,beamLen=right-left;
+ const g=armsAndPower();
+ let tilt=0;
+ if(S.phase==='flight'||S.phase==='success'||S.phase==='miss'){
+   tilt=S.anim?.tilt??-.18;
+ }else{
+   tilt=clamp((g.turn/S.weight-1)*.07,-.05,.17);
+ }
+ const c=Math.cos(tilt),sn=Math.sin(tilt);
+ const pt=(x,y)=>({x:pivotX+(x-pivotX)*c-(y-baseY)*sn,y:baseY+(x-pivotX)*sn+(y-baseY)*c});
+ const pL=pt(left,baseY),pR=pt(right,baseY),pF=pt(pivotX,baseY),pP=pt(pushX,baseY),pB=pt(ballX,baseY);
+ // basket target
+ const ground=h*.79,basketW=Math.max(36,w*.08),tx=clamp(w*targetX(),basketW/2+8,w-basketW/2-8),basketY=ground-43;
+ ctx.fillStyle='#334155';ctx.fillRect(tx-basketW/2,basketY,basketW,8);
+ ctx.strokeStyle='#fbbf24';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(tx-basketW/2,basketY);ctx.lineTo(tx-basketW/2+5,ground);ctx.lineTo(tx+basketW/2-5,ground);ctx.lineTo(tx+basketW/2,basketY);ctx.stroke();
+ ctx.fillStyle='#fbbf24';ctx.font='700 11px Inter';ctx.textAlign='center';ctx.fillText('TARGET',tx,basketY-9);
+ // target flag
+ ctx.strokeStyle='#94a3b8';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(tx,ground-5);ctx.lineTo(tx,ground-57);ctx.stroke();
+ ctx.fillStyle='#38bdf8';ctx.beginPath();ctx.moveTo(tx,ground-57);ctx.lineTo(tx+25,ground-49);ctx.lineTo(tx,ground-41);ctx.closePath();ctx.fill();
+ // seesaw shadow and beam
+ ctx.save();ctx.shadowColor='rgba(56,189,248,.25)';ctx.shadowBlur=15;
+ ctx.beginPath();ctx.moveTo(pL.x,pL.y-10);ctx.lineTo(pR.x,pR.y-10);ctx.lineTo(pR.x,pR.y+10);ctx.lineTo(pL.x,pL.y+10);ctx.closePath();
+ ctx.fillStyle='#64748b';ctx.fill();ctx.strokeStyle='#cbd5e1';ctx.lineWidth=2;ctx.stroke();ctx.restore();
+ // Technic-style holes along beam
+ for(let i=0;i<=16;i++){const x=left+(right-left)*i/16,p=pt(x,baseY);ctx.beginPath();ctx.arc(p.x,p.y,Math.max(2.2,w*.004),0,Math.PI*2);ctx.fillStyle='#1e293b';ctx.fill();ctx.strokeStyle='#94a3b8';ctx.lineWidth=1;ctx.stroke()}
  // fulcrum support
- ctx.beginPath();ctx.moveTo(pf.x,pf.y+9);ctx.lineTo(pf.x-34,pf.y+75);ctx.lineTo(pf.x+34,pf.y+75);ctx.closePath();ctx.fillStyle='#334155';ctx.fill();ctx.strokeStyle='#94a3b8';ctx.lineWidth=2;ctx.stroke();
- ctx.fillStyle='#0f172a';for(let i=-1;i<=1;i++){ctx.beginPath();ctx.arc(pf.x+i*13,pf.y+55,3,0,Math.PI*2);ctx.fill()}
- rr(pf.x-43,pf.y+74,86,9,3,'#475569','#94a3b8');
- // load hanger and weight
- ctx.strokeStyle='#fbbf24';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(pl.x,pl.y+10);ctx.lineTo(pl.x,pl.y+32);ctx.stroke();
- rr(pl.x-25,pl.y+32,50,37,5,'#92400e','#fbbf24');
- ctx.fillStyle='#fef3c7';ctx.font='600 12px Inter';ctx.textAlign='center';ctx.fillText(S.load+' N',pl.x,pl.y+54);
- // effort arrow
- const arrowLen=clamp(32+S.effort*1.25,32,110),dir=pe.x<pf.x?-1:1;
- ctx.strokeStyle='#38bdf8';ctx.fillStyle='#38bdf8';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(pe.x,pe.y+10);ctx.lineTo(pe.x,pe.y+arrowLen);ctx.stroke();
- ctx.beginPath();ctx.moveTo(pe.x,pe.y+arrowLen+9);ctx.lineTo(pe.x-9,pe.y+arrowLen-5);ctx.lineTo(pe.x+9,pe.y+arrowLen-5);ctx.closePath();ctx.fill();
- rr(pe.x-31,pe.y+arrowLen+14,62,26,5,'#082f49','#38bdf8');
- ctx.fillStyle='#bae6fd';ctx.font='600 11px "JetBrains Mono"';ctx.fillText(S.effort.toFixed(1)+' N',pe.x,pe.y+arrowLen+31);
- // pivot marker
- ctx.beginPath();ctx.arc(pf.x,pf.y-1,7,0,Math.PI*2);ctx.fillStyle='#e2e8f0';ctx.fill();ctx.strokeStyle='#0f172a';ctx.lineWidth=2;ctx.stroke();
- // labels and arm dimension lines
- ctx.font='600 12px Inter';ctx.textAlign='center';ctx.fillStyle='#fbbf24';ctx.fillText('LOAD',pl.x,pl.y-25);
- ctx.fillStyle='#38bdf8';ctx.fillText('EFFORT',pe.x,pe.y-25);
- ctx.fillStyle='#e2e8f0';ctx.fillText('FULCRUM',pf.x,pf.y+101);
- ctx.strokeStyle='rgba(251,191,36,.8)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(Math.min(lx,fx),beamY-35);ctx.lineTo(Math.max(lx,fx),beamY-35);ctx.stroke();
- ctx.strokeStyle='rgba(56,189,248,.8)';ctx.beginPath();ctx.moveTo(Math.min(ex,fx),beamY-53);ctx.lineTo(Math.max(ex,fx),beamY-53);ctx.stroke();
- ctx.fillStyle='#fbbf24';ctx.font='11px "JetBrains Mono"';ctx.fillText('LOAD ARM '+g.la.toFixed(1), (lx+fx)/2,beamY-40);
- ctx.fillStyle='#38bdf8';ctx.fillText('EFFORT ARM '+g.ea.toFixed(1),(ex+fx)/2,beamY-58);
- // subtle pivot vertical guide
- ctx.setLineDash([3,5]);ctx.strokeStyle='rgba(148,163,184,.35)';ctx.beginPath();ctx.moveTo(fx,20);ctx.lineTo(fx,beamY+105);ctx.stroke();ctx.setLineDash([]);
+ ctx.beginPath();ctx.moveTo(pF.x,pF.y+9);ctx.lineTo(pF.x-32,pF.y+75);ctx.lineTo(pF.x+32,pF.y+75);ctx.closePath();ctx.fillStyle='#334155';ctx.fill();ctx.strokeStyle='#94a3b8';ctx.lineWidth=2;ctx.stroke();
+ roundRect(pF.x-39,pF.y+72,78,9,3,'#475569','#94a3b8');
+ // pivot handle glow
+ ctx.beginPath();ctx.arc(pF.x,pF.y,13,0,Math.PI*2);ctx.fillStyle='rgba(251,191,36,.22)';ctx.fill();
+ ctx.beginPath();ctx.arc(pF.x,pF.y,7,0,Math.PI*2);ctx.fillStyle='#fbbf24';ctx.fill();ctx.strokeStyle='#0f172a';ctx.lineWidth=2;ctx.stroke();
+ // effort marker and push arrow
+ ctx.strokeStyle='#38bdf8';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(pP.x,pP.y-9);ctx.lineTo(pP.x,pP.y-43);ctx.stroke();
+ ctx.beginPath();ctx.moveTo(pP.x,pP.y-49);ctx.lineTo(pP.x-8,pP.y-35);ctx.lineTo(pP.x+8,pP.y-35);ctx.closePath();ctx.fillStyle='#38bdf8';ctx.fill();
+ ctx.beginPath();ctx.arc(pP.x,pP.y-55,13,0,Math.PI*2);ctx.fillStyle='#082f49';ctx.fill();ctx.strokeStyle='#38bdf8';ctx.lineWidth=2;ctx.stroke();
+ ctx.fillStyle='#bae6fd';ctx.font='700 11px Inter';ctx.textAlign='center';ctx.fillText('PUSH',pP.x,pP.y-52);
+ // ball on end or in flight
+ let ball={x:pB.x,y:pB.y-24};
+ if(S.anim&&S.phase==='flight'){
+   const a=S.anim,t=clamp((performance.now()-a.start)/a.duration,0,1);
+   const ease=t;
+   ball={x:a.fromX+(a.toX-a.fromX)*ease,y:a.fromY+(a.toY-a.fromY)*ease- Math.sin(Math.PI*ease)*a.arc};
+ }
+ if(S.phase!=='success'||S.mode==='free'){
+   ctx.beginPath();ctx.arc(ball.x,ball.y,Math.max(10,Math.min(16,w*.025)),0,Math.PI*2);ctx.fillStyle='#f59e0b';ctx.fill();ctx.strokeStyle='#fef3c7';ctx.lineWidth=2;ctx.stroke();
+   ctx.beginPath();ctx.arc(ball.x-4,ball.y-4,3,0,Math.PI*2);ctx.fillStyle='#fff7ed';ctx.fill();
+ }
+ // load label
+ ctx.fillStyle='#fbbf24';ctx.font='700 11px Inter';ctx.textAlign='center';ctx.fillText('LOAD',pB.x,pB.y-48);
+ // handles (generous touch targets)
+ drawHandle(pP.x,pP.y+13,'#38bdf8','P');
+ drawHandle(pF.x,pF.y+15,'#fbbf24','F');
+ // ground markers
+ ctx.fillStyle='#64748b';ctx.font='10px "JetBrains Mono"';ctx.textAlign='center';
+ ctx.fillText('PUSH SIDE',w*.24,ground+16);ctx.fillText('LOAD SIDE',w*.73,ground+16);
+ if(S.phase==='success'){
+   ctx.font='800 20px Inter';ctx.fillStyle='#34d399';ctx.fillText('NICE SHOT! ★',w*.5,h*.16);
+ }
 }
-function bind(id,key){$(id).addEventListener('input',e=>{S[key]=Number(e.target.value);update()})}
-bind('load','load');bind('fulcrum','fulcrum');bind('load-pos','loadPos');bind('effort-pos','effortPos');bind('effort','effort');
+function drawHandle(x,y,color,label){
+ ctx.beginPath();ctx.arc(x,y,18,0,Math.PI*2);ctx.fillStyle=color+'22';ctx.fill();
+ ctx.beginPath();ctx.arc(x,y,9,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();ctx.strokeStyle='#f8fafc';ctx.lineWidth=2;ctx.stroke();
+ ctx.fillStyle='#0f172a';ctx.font='800 10px Inter';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(label,x,y+.5);ctx.textBaseline='alphabetic';
+}
+function launch(){
+ if(S.phase==='flight')return;
+ const g=armsAndPower(),effective=g.turn/S.weight;
+ const target=targetX();
+ // Tuned arcade physics: arm ratio and load weight set a simple launch-strength band.
+ const strength=clamp((effective-.32)*1.55,0,1.25);
+ const desired=(target-.58)/.34;
+ const reach=strength;
+ const fromX=canvas.clientWidth*.80,fromY=canvas.clientHeight*.61-30;
+ const toX=canvas.clientWidth*clamp(.80+strength*.16,.81,.98);
+ const arc=canvas.clientHeight*(.25+strength*.12);
+ const duration=1050;
+ S.shots++;S.phase='flight';S.anim={start:performance.now(),duration,fromX,fromY,toX,toY:canvas.clientHeight*.79-8,arc,tilt:-.2};
+ updateControls();
+ const started=S.anim.start;
+ function frame(now){
+   if(S.phase!=='flight'||!S.anim||S.anim.start!==started)return;
+   const t=clamp((now-started)/duration,0,1);
+   draw();
+   if(t<1){requestAnimationFrame(frame);return}
+   const hit=Math.abs((toX/canvas.clientWidth)-target)<.075 && strength>.22;
+   S.phase=hit?'success':'miss';S.anim=null;
+   if(hit){
+     const stars=strength>.8?3:strength>.5?2:1;
+     S.stars=Math.max(S.stars,stars);S.score+=stars*100;
+     $('result-read').textContent='Hit!';
+     showToast(['','Great shot! You earned 1 star!','Brilliant! 2 stars!','Bullseye! 3 stars!'][stars]);
+     $('learning-tip').textContent='Great work! Notice how the push point, pivot position and ball weight changed your launch.';
+   }else{
+     $('result-read').textContent='Miss';
+     showToast(strength<.25?'Not enough turning power. Try a longer push arm!':'So close! Change the pivot or push point and try again.');
+   }
+   updateControls();draw();
+ }
+ requestAnimationFrame(frame);
+}
+function nextLevel(){
+ if(S.phase!=='success'||S.mode!=='challenge')return;
+ if(S.level>=levels.length-1){
+   showToast('You completed the Seesaw Launcher challenge! 🎉');return;
+ }
+ S.level++;S.phase='ready';S.anim=null;syncMissionDefaults();showToast('New challenge! You can do it!');
+}
+function reset(){
+ S.level=0;S.score=0;S.stars=0;S.shots=0;S.phase='ready';S.anim=null;
+ if(S.mode==='free'){S.pivot=50;S.push=12;S.weight=1}
+ else syncMissionDefaults();
+ updateControls();draw();
+}
+function pointerPos(e){const r=canvas.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}}
+function handlePointerDown(e){
+ if(S.phase==='flight')return;
+ const p=pointerPos(e),w=canvas.clientWidth,h=canvas.clientHeight;
+ const px=w*S.pivot/100,ex=w*S.push/100,yy=h*.61;
+ const dF=Math.hypot(p.x-px,p.y-yy),dP=Math.hypot(p.x-ex,p.y-yy);
+ if(dF<52||dP<52){S.drag=dF<dP?'pivot':'push';canvas.setPointerCapture(e.pointerId);e.preventDefault()}
+}
+function handlePointerMove(e){
+ if(!S.drag)return;
+ const p=pointerPos(e),w=canvas.clientWidth;
+ if(S.drag==='pivot')S.pivot=Math.round(clamp(p.x/w*100,25,75));
+ else S.push=Math.round(clamp(p.x/w*100,5,Math.min(45,S.pivot-8)));
+ $('pivot').value=S.pivot;$('push').value=S.push;updateControls();draw();
+}
+function handlePointerUp(){S.drag=null}
+$('pivot').addEventListener('input',e=>{S.pivot=Number(e.target.value);S.push=Math.min(S.push,S.pivot-8);$('push').value=S.push;updateControls();draw()});
+$('push').addEventListener('input',e=>{S.push=Math.min(Number(e.target.value),S.pivot-8);e.target.value=S.push;updateControls();draw()});
+$('ball-weight').addEventListener('input',e=>{S.weight=Number(e.target.value);updateControls();draw()});
+$('launch').addEventListener('click',launch);
+$('next').addEventListener('click',nextLevel);
+$('reset').addEventListener('click',reset);
 document.querySelectorAll('.mode-tab').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.mode)));
-$('ideal').addEventListener('click',()=>{const g=geometry();if(Number.isFinite(g.ideal)){S.effort=clamp(g.ideal,0,100);$('effort').value=S.effort;update()}});
-$('animate').addEventListener('click',()=>{S.animated=!S.animated;$('animate').textContent=S.animated?'Ⅱ Pause':'▶ Animate';if(S.animated)requestAnimationFrame(tick);else update()});
-function tick(t){if(!S.animated)return;S.phase=t/650;draw();requestAnimationFrame(tick)}
-$('reset').addEventListener('click',()=>{S.load=20;S.effort=6;setMode('first')});
+canvas.addEventListener('pointerdown',handlePointerDown);
+canvas.addEventListener('pointermove',handlePointerMove);
+canvas.addEventListener('pointerup',handlePointerUp);
+canvas.addEventListener('pointercancel',handlePointerUp);
 window.addEventListener('resize',resize);
-if('ResizeObserver'in window)new ResizeObserver(resize).observe($('stage-wrap'));
-syncInputs();update();resize();
+if('ResizeObserver'in window)new ResizeObserver(resize).observe($('game-stage'));
+$('next').style.display='block';
+syncMissionDefaults();resize();
 })();
 </script>
-</body></html>
+</body>
+</html>
