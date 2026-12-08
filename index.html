@@ -60,7 +60,7 @@ input[type=range]::-webkit-slider-thumb{appearance:none;width:22px;height:22px;b
 <header class="shrink-0 border-b border-slate-800 bg-slate-950 px-4 py-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 z-20">
   <div class="min-w-0">
     <div class="font-bold text-white text-sm sm:text-base">LEGO® Technic Seesaw Lab</div>
-    <div class="text-xs text-slate-400 hidden sm:block">A little push. A big launch.</div>
+    <div class="text-xs text-slate-400 hidden sm:block">Drop a weight. Launch the load.</div>
   </div>
   <nav class="flex gap-1" aria-label="Game mode">
     <button class="mode-tab" data-mode="challenge" aria-pressed="true">Play</button>
@@ -88,7 +88,7 @@ input[type=range]::-webkit-slider-thumb{appearance:none;width:22px;height:22px;b
       </div>
       <div id="toast" class="absolute left-1/2 -translate-x-1/2 top-11 px-3 py-2 rounded-lg bg-slate-950/95 border border-slate-700 text-sm font-semibold text-white text-center max-w-[90%] opacity-0 transition-opacity pointer-events-none">Try moving the pivot!</div>
       <div class="absolute bottom-2 left-2 right-2 flex justify-between items-end gap-2 pointer-events-none">
-        <span class="text-xs text-slate-400">Drag the handles to change the setup</span>
+        <span class="text-xs text-slate-400">Drag the yellow and blue handles to set up your lever</span>
         <span id="flight-status" class="text-xs font-bold text-cyan-300 text-right">Ready to launch</span>
       </div>
     </div>
@@ -98,9 +98,9 @@ input[type=range]::-webkit-slider-thumb{appearance:none;width:22px;height:22px;b
     <section class="control-card flex flex-col gap-2">
       <div class="flex items-center justify-between gap-2">
         <h2 class="text-sm font-bold text-white">Your mission</h2>
-        <span id="target-distance" class="mono text-xs text-cyan-300">Target: 3 steps away</span>
+        <span id="target-distance" class="mono text-xs text-cyan-300">Wall target</span>
       </div>
-      <p id="mission-instruction" class="text-sm text-slate-300 leading-snug">Move the pivot and push point. Then launch the ball into the basket!</p>
+      <p id="mission-instruction" class="text-sm text-slate-300 leading-snug">Position the drop weight, then release it. Can you launch the ball into the wall basket?</p>
       <div class="flex items-center justify-between text-xs text-slate-400"><span>Score</span><span id="score" class="mono text-amber-300 font-bold">0 points</span></div>
     </section>
 
@@ -108,13 +108,13 @@ input[type=range]::-webkit-slider-thumb{appearance:none;width:22px;height:22px;b
       <div class="flex items-center justify-between"><h2 class="text-sm font-bold text-slate-100">Set up your seesaw</h2><span class="text-xs text-slate-500">Drag or slide</span></div>
       <div class="control-card">
         <div class="flex justify-between items-center gap-2"><label for="pivot" class="text-sm font-semibold text-slate-200">🟡 Pivot position</label><output id="pivot-out" class="mono text-sm text-amber-300">50%</output></div>
-        <input id="pivot" type="range" min="25" max="75" step="1" value="50" aria-label="Pivot position">
+        <input id="pivot" type="range" min="25" max="58" step="1" value="50" aria-label="Pivot position">
         <div class="flex justify-between text-xs text-slate-500"><span>Left</span><span>Right</span></div>
       </div>
       <div class="control-card">
-        <div class="flex justify-between items-center gap-2"><label for="push" class="text-sm font-semibold text-slate-200">🔵 Where you push</label><output id="push-out" class="mono text-sm text-sky-300">12%</output></div>
-        <input id="push" type="range" min="5" max="45" step="1" value="12" aria-label="Push position">
-        <div class="flex justify-between text-xs text-slate-500"><span>Far left</span><span>Near pivot</span></div>
+        <div class="flex justify-between items-center gap-2"><label for="push" class="text-sm font-semibold text-slate-200">🔵 Drop position</label><output id="push-out" class="mono text-sm text-sky-300">12%</output></div>
+        <input id="push" type="range" min="5" max="22" step="1" value="12" aria-label="Drop position">
+        <div class="flex justify-between text-xs text-slate-500"><span>Far from pivot</span><span>Near pivot</span></div>
       </div>
       <div class="control-card">
         <div class="flex justify-between items-center gap-2"><label for="ball-weight" class="text-sm font-semibold text-slate-200">🟠 Ball weight</label><output id="weight-out" class="mono text-sm text-amber-300">Light</output></div>
@@ -124,7 +124,7 @@ input[type=range]::-webkit-slider-thumb{appearance:none;width:22px;height:22px;b
     </section>
 
     <section class="grid grid-cols-2 gap-2">
-      <button id="launch" class="action-btn primary">🚀 LAUNCH!</button>
+      <button id="launch" class="action-btn primary">⬇️ DROP WEIGHT!</button>
       <button id="next" class="action-btn secondary" disabled>Next level →</button>
     </section>
 
@@ -143,11 +143,11 @@ input[type=range]::-webkit-slider-thumb{appearance:none;width:22px;height:22px;b
         <span class="pill text-amber-300">BALL = LOAD</span>
       </div>
     </section>
-    <div class="text-xs text-slate-500 leading-relaxed">Try, observe, and try again. The game uses a simplified lever model to help you explore how distance from the pivot changes turning power.</div>
+    <div class="text-xs text-slate-500 leading-relaxed">Drop the weight and watch the lever turn. Try moving the drop point or changing the load weight.</div>
   </aside>
 </div>
 <footer class="shrink-0 border-t border-slate-800 bg-slate-950 px-3 sm:px-4 py-2 flex items-center justify-between gap-2 text-xs text-slate-400">
-  <div><span class="font-semibold text-slate-200">Lever idea</span><span class="ml-2">Longer arm = more turning power</span></div>
+  <div><span class="font-semibold text-slate-200">Lever idea</span><span class="ml-2">A longer effort arm gives more turning power</span></div>
   <div class="mono">LEGO® TECHNIC · LEARN BY PLAYING</div>
 </footer>
 </div>
@@ -158,217 +158,312 @@ input[type=range]::-webkit-slider-thumb{appearance:none;width:22px;height:22px;b
 const $=id=>document.getElementById(id);
 const canvas=$('game-canvas'),ctx=canvas.getContext('2d');
 const levels=[
- {target:.91,weight:1,pivot:50,push:12,title:'Help the robot!',sub:'A close basket. Can you make it?',tip:'The pivot is the point where the seesaw turns. A longer push-side arm can give your push more turning power.'},
- {target:.93,weight:1,pivot:50,push:10,title:'A little farther!',sub:'The basket moved away. Try a longer push arm.',tip:'Move your push point farther from the pivot. A longer effort arm gives your push more turning power.'},
- {target:.84,weight:2,pivot:50,push:10,title:'The heavy-ball challenge',sub:'This ball is heavier. Can you still launch it?',tip:'A heavier load needs more turning power. You can move the pivot closer to the ball to make the ball arm shorter.'},
- {target:.87,weight:2,pivot:55,push:8,title:'Precision launch',sub:'The target is farther away. Experiment with the pivot!',tip:'Changing the pivot changes both arms. A shorter load arm and longer effort arm can make lifting easier.'},
- {target:.85,weight:3,pivot:58,push:7,title:'The grand finale!',sub:'A heavy ball and a far-away target. You can do it!',tip:'You are using a first-class lever: the fulcrum sits between the effort and the load.'}
+ {targetY:.415,weight:1,pivot:50,push:12,title:'First launch!',sub:'Drop the weight and send the ball into the wall basket.',tip:'The pivot is where the lever turns. The falling weight pushes down on one side.'},
+ {targetY:.405,weight:1,pivot:48,push:8,title:'Move the drop point',sub:'Try changing the effort arm to reach the higher basket.',tip:'Move the drop point farther from the pivot. The same falling weight can create more turning effect.'},
+ {targetY:.45,weight:2,pivot:50,push:9,title:'Heavy load',sub:'The ball is heavier now. Can you still lift it?',tip:'A heavier load resists the movement. Try moving the pivot closer to the load to shorten its arm.'},
+ {targetY:.415,weight:2,pivot:53,push:7,title:'Fine tuning',sub:'A new basket height. Experiment with the lever setup.',tip:'The distance from the pivot matters on both sides: effort arm and load arm.'},
+ {targetY:.43,weight:3,pivot:55,push:6,title:'Final challenge',sub:'A heavy ball and a tricky target. You have got this!',tip:'This is a first-class lever: the fulcrum is between the effort and the load.'}
 ];
-const S={mode:'challenge',level:0,pivot:50,push:12,weight:1,score:0,shots:0,stars:0,anim:null,phase:'ready',drag:null,toastTimer:null};
+const S={mode:'challenge',level:0,pivot:50,push:12,weight:1,score:0,shots:0,stars:0,phase:'ready',anim:null,drag:null,toastTimer:null,lastFrame:0};
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const level=()=>levels[S.level];
-function showToast(msg){const t=$('toast');t.textContent=msg;t.style.opacity='1';clearTimeout(S.toastTimer);S.toastTimer=setTimeout(()=>t.style.opacity='0',1900)}
+const wallX=()=>canvas.clientWidth*.95;
+const beamLeft=()=>.07;
+const beamRight=()=>.79;
+const beamBase=()=>canvas.clientHeight*.62;
+const targetY=()=>canvas.clientHeight*(S.mode==='challenge'?level().targetY:.49);
+const ballRadius=()=>Math.max(9,Math.min(14,canvas.clientWidth*.022));
+function showToast(msg){
+ const t=$('toast');t.textContent=msg;t.style.opacity='1';
+ clearTimeout(S.toastTimer);S.toastTimer=setTimeout(()=>t.style.opacity='0',1900);
+}
+function armsAndPower(){
+ const pivot=S.pivot/100,push=S.push/100,load=beamRight();
+ const effortArm=Math.max(.04,pivot-push),loadArm=Math.max(.05,load-pivot);
+ const dropMass=3.0;
+ const effortTorque=dropMass*effortArm;
+ const loadTorque=S.weight*loadArm;
+ const net=effortTorque-loadTorque;
+ const power=clamp((net+.08)*1.45,.08,1.5);
+ return {effortArm,loadArm,effortTorque,loadTorque,net,power,ratio:effortArm/loadArm};
+}
 function updateControls(){
  $('pivot').value=S.pivot;$('push').value=S.push;$('ball-weight').value=S.weight;
  $('pivot-out').textContent=S.pivot+'%';$('push-out').textContent=S.push+'%';
  $('weight-out').textContent=['','Light','Medium','Heavy'][S.weight];
- $('load-read').textContent=S.weight+'×';
- $('score').textContent=S.score+' points';
+ $('load-read').textContent=S.weight+'×';$('score').textContent=S.score+' points';
  $('stars').textContent='★'.repeat(S.stars)+'☆'.repeat(3-S.stars);
  $('level-pill').textContent=S.mode==='challenge'?`LEVEL ${S.level+1} / ${levels.length}`:'FREE PLAY';
- $('mission-title').textContent=S.mode==='challenge'?`Level ${S.level+1} · ${level().title}`:'Free play · Make your own launch';
- $('mission-subtitle').textContent=S.mode==='challenge'?level().sub:'Move the handles, change the weight and see what happens.';
- $('mission-instruction').textContent=S.mode==='challenge'?'Set up the seesaw, then launch the ball into the basket!':'No levels, no pressure. Experiment with the lever!';
- $('target-distance').textContent='Target: '+Math.round((targetX()-beamLeft())/((beamRight()-beamLeft())/10))+' steps away';
- $('learning-tip').textContent=S.mode==='challenge'?level().tip:'Try moving the pivot closer to the ball. Does the ball become easier to lift?';
+ $('mission-title').textContent=S.mode==='challenge'?`Level ${S.level+1} · ${level().title}`:'Free play · Make your own launcher';
+ $('mission-subtitle').textContent=S.mode==='challenge'?level().sub:'Experiment with the lever and see how far the ball travels.';
+ $('mission-instruction').textContent=S.mode==='challenge'?'Set the drop point and load, then drop the weight into the seesaw.':'No levels, no pressure. Change the setup and drop the weight!';
+ $('target-distance').textContent='Wall target';
+ $('learning-tip').textContent=S.mode==='challenge'?level().tip:'The falling weight is the effort. The ball is the load. The triangle is the fulcrum.';
  $('next').disabled=!(S.phase==='success'&&S.mode==='challenge'&&S.level<levels.length-1);
  $('next').textContent=S.level===levels.length-1?'Finish!':'Next level →';
- $('launch').disabled=S.phase==='flight';
- $('flight-status').textContent=S.phase==='flight'?'Ball in the air!':S.phase==='success'?'Target hit!':'Ready to launch';
+ $('launch').disabled=['drop','impact','flight'].includes(S.phase);
+ $('flight-status').textContent=S.phase==='drop'?'Weight falling!':S.phase==='impact'?'Lever moving!':S.phase==='flight'?'Ball flying!':S.phase==='success'?'Wall basket hit!':S.phase==='miss'?'Try another setup':'Ready to drop';
  $('result-read').textContent=S.phase==='success'?'Hit!':S.phase==='miss'?'Miss':'Ready';
- const arms=armsAndPower();$('power-read').textContent=Math.round(arms.ratio*100)+'%';
-}
-function beamLeft(){return .07}
-function beamRight(){return .80}
-function targetX(){return S.mode==='challenge'?level().target:.78}
-function armsAndPower(){
- const pivot=S.pivot/100,push=S.push/100,ball=.92;
- const effortArm=Math.max(.05,pivot-push),loadArm=Math.max(.05,ball-pivot);
- const ratio=(effortArm/loadArm)*(1/S.weight);
- return {effortArm,loadArm,ratio,turn:effortArm/loadArm};
+ const g=armsAndPower();$('power-read').textContent=Math.round(g.power*100)+'%';
 }
 function syncMissionDefaults(){
- if(S.mode==='challenge'){S.pivot=level().pivot;S.push=level().push;S.weight=level().weight}
+ if(S.mode==='challenge'){S.pivot=level().pivot;S.push=level().push;S.weight=level().weight;}
  updateControls();draw();
 }
 function setMode(mode){
  S.mode=mode;S.level=0;S.score=0;S.stars=0;S.phase='ready';S.anim=null;
  document.querySelectorAll('.mode-tab').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
  $('next').style.display=mode==='challenge'?'block':'none';
- syncMissionDefaults();showToast(mode==='challenge'?'Complete all five launch challenges!':'Free play: experiment with the seesaw!');
+ syncMissionDefaults();showToast(mode==='challenge'?'Complete all five launcher challenges!':'Free play: try different lever setups!');
 }
 function resize(){
  const r=canvas.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,2);
  canvas.width=Math.max(1,Math.round(r.width*dpr));canvas.height=Math.max(1,Math.round(r.height*dpr));
  ctx.setTransform(dpr,0,0,dpr,0,0);draw();
 }
-function roundRect(x,y,w,h,r,fill,stroke){
+function rr(x,y,w,h,r,fill,stroke){
  ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=fill;ctx.fill();
- if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1.5;ctx.stroke()}
+ if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1.5;ctx.stroke();}
+}
+function drawWall(w,h){
+ const x=w*.925;
+ const grad=ctx.createLinearGradient(x,0,w,0);grad.addColorStop(0,'#1e293b');grad.addColorStop(1,'#334155');
+ ctx.fillStyle=grad;ctx.fillRect(x,0,w-x,h*.82);
+ ctx.strokeStyle='rgba(148,163,184,.24)';ctx.lineWidth=1;
+ for(let y=16;y<h*.82;y+=24){
+   ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(w,y);ctx.stroke();
+   const offset=(Math.floor(y/24)%2)*16;
+   for(let bx=x+offset;bx<w;bx+=32){ctx.beginPath();ctx.moveTo(bx,y-12);ctx.lineTo(bx,y+12);ctx.stroke();}
+ }
+ ctx.fillStyle='#64748b';ctx.fillRect(x-4,0,4,h*.82);
 }
 function drawBackground(w,h){
  ctx.fillStyle='#0b1120';ctx.fillRect(0,0,w,h);
- const gap=30;ctx.strokeStyle='rgba(71,85,105,.14)';ctx.lineWidth=1;
- for(let x=0;x<w;x+=gap){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke()}
- for(let y=0;y<h;y+=gap){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke()}
- // ground
- ctx.fillStyle='#111c30';ctx.fillRect(0,h*.79,w,h*.21);
- ctx.strokeStyle='#334155';ctx.beginPath();ctx.moveTo(0,h*.79);ctx.lineTo(w,h*.79);ctx.stroke();
+ const gap=28;ctx.strokeStyle='rgba(71,85,105,.13)';ctx.lineWidth=1;
+ for(let x=0;x<w;x+=gap){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke();}
+ for(let y=0;y<h;y+=gap){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();}
+ ctx.fillStyle='#111c30';ctx.fillRect(0,h*.82,w,h*.18);
+ ctx.strokeStyle='#334155';ctx.beginPath();ctx.moveTo(0,h*.82);ctx.lineTo(w,h*.82);ctx.stroke();
+ drawWall(w,h);
+}
+function drawBolt(x,y,r=4){
+ ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle='#cbd5e1';ctx.fill();ctx.strokeStyle='#475569';ctx.lineWidth=1;ctx.stroke();
+ ctx.beginPath();ctx.moveTo(x-r*.55,y);ctx.lineTo(x+r*.55,y);ctxstroke();
+}
+function ctxstroke(){ctx.strokeStyle='#475569';ctx.lineWidth=1;ctx.stroke();}
+function drawWeight(x,y,scale=1,falling=false){
+ ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);
+ // handle
+ ctx.strokeStyle='#94a3b8';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(-8,-23);ctx.lineTo(-8,-30);ctx.quadraticCurveTo(-8,-38,0,-38);ctx.quadraticCurveTo(8,-38,8,-30);ctx.lineTo(8,-23);ctx.stroke();
+ // heavy body
+ const g=ctx.createLinearGradient(-17,-24,17,20);g.addColorStop(0,'#fde68a');g.addColorStop(.45,'#f59e0b');g.addColorStop(1,'#92400e');
+ rr(-18,-24,36,45,7,g,'#fef3c7');
+ ctx.fillStyle='rgba(255,255,255,.35)';rr(-12,-19,6,32,3,'rgba(255,255,255,.28)');
+ ctx.fillStyle='#78350f';ctx.font='800 12px Inter';ctx.textAlign='center';ctx.fillText('3×',2,5);
+ ctx.restore();
+}
+function drawBall(x,y,r){
+ const g=ctx.createRadialGradient(x-r*.35,y-r*.4,2,x,y,r);g.addColorStop(0,'#fff7ed');g.addColorStop(.35,'#fbbf24');g.addColorStop(1,'#b45309');
+ ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=g;ctx.fill();ctx.strokeStyle='#ffedd5';ctx.lineWidth=2;ctx.stroke();
+ ctx.beginPath();ctx.arc(x-r*.3,y-r*.3,r*.22,0,Math.PI*2);ctx.fillStyle='rgba(255,255,255,.75)';ctx.fill();
+}
+function drawBasket(w,h){
+ const x=wallX()-2,y=targetY(),r=15;
+ // mounting bracket
+ ctx.strokeStyle='#94a3b8';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(x-7,y+5);ctx.lineTo(x-25,y+5);ctx.lineTo(x-25,y+23);ctx.stroke();
+ // catch cup projecting from the wall
+ ctx.fillStyle='#0e7490';ctx.strokeStyle='#67e8f9';ctx.lineWidth=2.5;
+ ctx.beginPath();ctx.moveTo(x-28,y-10);ctx.lineTo(x-2,y-10);ctx.lineTo(x-5,y+18);ctx.quadraticCurveTo(x-15,y+27,x-25,y+18);ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.beginPath();ctx.ellipse(x-15,y-10,14,4,0,0,Math.PI*2);ctx.stroke();
+ // target glow ring
+ ctx.beginPath();ctx.arc(x-15,y+2,r+10,0,Math.PI*2);ctx.strokeStyle='rgba(56,189,248,.35)';ctx.lineWidth=2;ctx.stroke();
+ ctx.fillStyle='#bae6fd';ctx.font='700 10px Inter';ctx.textAlign='right';ctx.fillText('WALL BASKET',x-35,y-25);
+}
+function drawBeam(pt,left,right,baseY){
+ const pL=pt(left,baseY),pR=pt(right,baseY);
+ // shadow
+ ctx.beginPath();ctx.moveTo(pL.x,pL.y+9);ctx.lineTo(pR.x,pR.y+9);ctx.lineWidth=22;ctx.strokeStyle='rgba(0,0,0,.28)';ctx.lineCap='round';ctx.stroke();
+ // Technic beam with top rail and side face
+ ctx.lineCap='round';ctx.beginPath();ctx.moveTo(pL.x,pL.y);ctx.lineTo(pR.x,pR.y);ctx.lineWidth=22;ctx.strokeStyle='#64748b';ctx.stroke();
+ ctx.beginPath();ctx.moveTo(pL.x,pL.y-5);ctx.lineTo(pR.x,pR.y-5);ctx.lineWidth=9;ctx.strokeStyle='#94a3b8';ctx.stroke();
+ ctx.beginPath();ctx.moveTo(pL.x,pL.y+8);ctx.lineTo(pR.x,pR.y+8);ctx.lineWidth=3;ctx.strokeStyle='#334155';ctx.stroke();
+ // through holes
+ for(let i=0;i<=14;i++){
+   const t=i/14,x=left+(right-left)*t,p=pt(x,baseY);
+   ctx.beginPath();ctx.arc(p.x,p.y,3.8,0,Math.PI*2);ctx.fillStyle='#172033';ctx.fill();ctx.strokeStyle='#cbd5e1';ctx.lineWidth=1.2;ctx.stroke();
+   ctx.beginPath();ctx.arc(p.x-1,p.y-1,1.2,0,Math.PI*2);ctx.fillStyle='#64748b';ctx.fill();
+ }
 }
 function draw(){
  const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;
  ctx.clearRect(0,0,w,h);drawBackground(w,h);
- const left=w*beamLeft(),right=w*beamRight(),pivotX=w*S.pivot/100,pushX=w*S.push/100,ballX=w*.80;
- const baseY=h*.61,beamLen=right-left;
- const g=armsAndPower();
- let tilt=0;
- if(S.phase==='flight'||S.phase==='success'||S.phase==='miss'){
-   tilt=S.anim?.tilt??-.18;
- }else{
-   tilt=clamp((g.turn/S.weight-1)*.07,-.05,.17);
+ const left=w*beamLeft(),right=w*beamRight(),pivotX=w*S.pivot/100,pushX=w*S.push/100;
+ const baseY=beamBase(),ballX=right;
+ let theta=0;
+ if(S.anim){
+   const t=(performance.now()-S.anim.start)/1000;
+   if(S.phase==='impact'||S.phase==='flight'||S.phase==='success'||S.phase==='miss'){
+     const impactT=clamp((t-S.anim.impactAt)/.55,0,1);
+     const eased=1-Math.pow(1-impactT,2.2);
+     theta=-S.anim.maxAngle*eased;
+     if(S.phase==='flight'||S.phase==='success'||S.phase==='miss')theta=-S.anim.maxAngle;
+   }
  }
- const c=Math.cos(tilt),sn=Math.sin(tilt);
+ const c=Math.cos(theta),sn=Math.sin(theta);
  const pt=(x,y)=>({x:pivotX+(x-pivotX)*c-(y-baseY)*sn,y:baseY+(x-pivotX)*sn+(y-baseY)*c});
  const pL=pt(left,baseY),pR=pt(right,baseY),pF=pt(pivotX,baseY),pP=pt(pushX,baseY),pB=pt(ballX,baseY);
- // basket target
- const ground=h*.79,basketW=Math.max(36,w*.08),tx=clamp(w*targetX(),basketW/2+8,w-basketW/2-8),basketY=ground-43;
- ctx.fillStyle='#334155';ctx.fillRect(tx-basketW/2,basketY,basketW,8);
- ctx.strokeStyle='#fbbf24';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(tx-basketW/2,basketY);ctx.lineTo(tx-basketW/2+5,ground);ctx.lineTo(tx+basketW/2-5,ground);ctx.lineTo(tx+basketW/2,basketY);ctx.stroke();
- ctx.fillStyle='#fbbf24';ctx.font='700 11px Inter';ctx.textAlign='center';ctx.fillText('TARGET',tx,basketY-9);
- // target flag
- ctx.strokeStyle='#94a3b8';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(tx,ground-5);ctx.lineTo(tx,ground-57);ctx.stroke();
- ctx.fillStyle='#38bdf8';ctx.beginPath();ctx.moveTo(tx,ground-57);ctx.lineTo(tx+25,ground-49);ctx.lineTo(tx,ground-41);ctx.closePath();ctx.fill();
- // seesaw shadow and beam
- ctx.save();ctx.shadowColor='rgba(56,189,248,.25)';ctx.shadowBlur=15;
- ctx.beginPath();ctx.moveTo(pL.x,pL.y-10);ctx.lineTo(pR.x,pR.y-10);ctx.lineTo(pR.x,pR.y+10);ctx.lineTo(pL.x,pL.y+10);ctx.closePath();
- ctx.fillStyle='#64748b';ctx.fill();ctx.strokeStyle='#cbd5e1';ctx.lineWidth=2;ctx.stroke();ctx.restore();
- // Technic-style holes along beam
- for(let i=0;i<=16;i++){const x=left+(right-left)*i/16,p=pt(x,baseY);ctx.beginPath();ctx.arc(p.x,p.y,Math.max(2.2,w*.004),0,Math.PI*2);ctx.fillStyle='#1e293b';ctx.fill();ctx.strokeStyle='#94a3b8';ctx.lineWidth=1;ctx.stroke()}
- // fulcrum support
- ctx.beginPath();ctx.moveTo(pF.x,pF.y+9);ctx.lineTo(pF.x-32,pF.y+75);ctx.lineTo(pF.x+32,pF.y+75);ctx.closePath();ctx.fillStyle='#334155';ctx.fill();ctx.strokeStyle='#94a3b8';ctx.lineWidth=2;ctx.stroke();
- roundRect(pF.x-39,pF.y+72,78,9,3,'#475569','#94a3b8');
- // pivot handle glow
- ctx.beginPath();ctx.arc(pF.x,pF.y,13,0,Math.PI*2);ctx.fillStyle='rgba(251,191,36,.22)';ctx.fill();
- ctx.beginPath();ctx.arc(pF.x,pF.y,7,0,Math.PI*2);ctx.fillStyle='#fbbf24';ctx.fill();ctx.strokeStyle='#0f172a';ctx.lineWidth=2;ctx.stroke();
- // effort marker and push arrow
- ctx.strokeStyle='#38bdf8';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(pP.x,pP.y-9);ctx.lineTo(pP.x,pP.y-43);ctx.stroke();
- ctx.beginPath();ctx.moveTo(pP.x,pP.y-49);ctx.lineTo(pP.x-8,pP.y-35);ctx.lineTo(pP.x+8,pP.y-35);ctx.closePath();ctx.fillStyle='#38bdf8';ctx.fill();
- ctx.beginPath();ctx.arc(pP.x,pP.y-55,13,0,Math.PI*2);ctx.fillStyle='#082f49';ctx.fill();ctx.strokeStyle='#38bdf8';ctx.lineWidth=2;ctx.stroke();
- ctx.fillStyle='#bae6fd';ctx.font='700 11px Inter';ctx.textAlign='center';ctx.fillText('PUSH',pP.x,pP.y-52);
- // ball on end or in flight
- let ball={x:pB.x,y:pB.y-24};
- if(S.anim&&S.phase==='flight'){
-   const a=S.anim,t=clamp((performance.now()-a.start)/a.duration,0,1);
-   const ease=t;
-   ball={x:a.fromX+(a.toX-a.fromX)*ease,y:a.fromY+(a.toY-a.fromY)*ease- Math.sin(Math.PI*ease)*a.arc};
+ // Wall-mounted target, not a floor target
+ drawBasket(w,h);
+ // support column and triangular fulcrum
+ rr(pF.x-9,pF.y+51,18,baseY*.82-(pF.y+51),4,'#334155','#64748b');
+ ctx.beginPath();ctx.moveTo(pF.x,pF.y+7);ctx.lineTo(pF.x-34,pF.y+61);ctx.lineTo(pF.x+34,pF.y+61);ctx.closePath();
+ const metal=ctx.createLinearGradient(pF.x-30,pF.y,pF.x+30,pF.y+60);metal.addColorStop(0,'#94a3b8');metal.addColorStop(.5,'#475569');metal.addColorStop(1,'#1e293b');
+ ctx.fillStyle=metal;ctx.fill();ctx.strokeStyle='#cbd5e1';ctx.lineWidth=2;ctx.stroke();
+ rr(pF.x-41,pF.y+57,82,10,4,'#64748b','#cbd5e1');drawBolt(pF.x,pF.y+62,4);
+ // Beam on top of support
+ drawBeam(pt,left,right,baseY);
+ // Pivot hub on beam
+ ctx.beginPath();ctx.arc(pF.x,pF.y,12,0,Math.PI*2);ctx.fillStyle='#fbbf24';ctx.fill();ctx.strokeStyle='#fff7ed';ctx.lineWidth=2;ctx.stroke();
+ ctx.beginPath();ctx.arc(pF.x,pF.y,4,0,Math.PI*2);ctx.fillStyle='#78350f';ctx.fill();
+ // effort/drop weight position on left side
+ let weightX=pP.x,weightY=pP.y-42;
+ if(S.phase==='drop'&&S.anim){
+   const t=clamp((performance.now()-S.anim.start)/S.anim.dropDuration,0,1);
+   const ease=t*t*(3-2*t);
+   weightY=S.anim.dropFromY+(pP.y-22-S.anim.dropFromY)*ease;
+ }else if(S.phase==='impact'||S.phase==='flight'||S.phase==='success'||S.phase==='miss'){
+   weightY=pP.y-21;
  }
- if(S.phase!=='success'||S.mode==='free'){
-   ctx.beginPath();ctx.arc(ball.x,ball.y,Math.max(10,Math.min(16,w*.025)),0,Math.PI*2);ctx.fillStyle='#f59e0b';ctx.fill();ctx.strokeStyle='#fef3c7';ctx.lineWidth=2;ctx.stroke();
-   ctx.beginPath();ctx.arc(ball.x-4,ball.y-4,3,0,Math.PI*2);ctx.fillStyle='#fff7ed';ctx.fill();
+ drawWeight(weightX,weightY,.78,S.phase==='drop');
+ // small cup / cradle on the load end
+ ctx.save();ctx.translate(pB.x,pB.y-14);ctx.rotate(theta);
+ ctx.fillStyle='#92400e';ctx.strokeStyle='#fbbf24';ctx.lineWidth=2;
+ ctx.beginPath();ctx.moveTo(-15,-4);ctx.lineTo(-12,7);ctx.quadraticCurveTo(0,15,12,7);ctx.lineTo(15,-4);ctx.stroke();ctx.restore();
+ let ball={x:pB.x,y:pB.y-31};
+ if(S.anim&&['flight','success','miss'].includes(S.phase)){
+   const elapsed=Math.max(0,(performance.now()-S.anim.ballStart)/1000);
+   const a=S.anim;
+   ball={x:a.ballX0+a.vx*elapsed,y:a.ballY0+a.vy*elapsed+.5*a.gravity*elapsed*elapsed};
  }
- // load label
- ctx.fillStyle='#fbbf24';ctx.font='700 11px Inter';ctx.textAlign='center';ctx.fillText('LOAD',pB.x,pB.y-48);
- // handles (generous touch targets)
- drawHandle(pP.x,pP.y+13,'#38bdf8','P');
+ if(S.phase!=='success')drawBall(ball.x,ball.y,ballRadius());
+ // Label tags
+ ctx.textAlign='center';ctx.font='700 10px Inter';
+ ctx.fillStyle='#fbbf24';ctx.fillText('LOAD',pB.x,pB.y-49);
+ ctx.fillStyle='#38bdf8';ctx.fillText('EFFORT',pP.x,pP.y+32);
+ ctx.fillStyle='#fde68a';ctx.fillText('FULCRUM',pF.x,pF.y+83);
+ // drag handles
+ drawHandle(pP.x,pP.y+13,'#38bdf8','D');
  drawHandle(pF.x,pF.y+15,'#fbbf24','F');
- // ground markers
- ctx.fillStyle='#64748b';ctx.font='10px "JetBrains Mono"';ctx.textAlign='center';
- ctx.fillText('PUSH SIDE',w*.24,ground+16);ctx.fillText('LOAD SIDE',w*.73,ground+16);
+ // Falling path hint
+ if(S.phase==='ready'||S.phase==='miss'){
+   ctx.setLineDash([4,5]);ctx.strokeStyle='rgba(251,191,36,.45)';ctx.lineWidth=2;
+   ctx.beginPath();ctx.moveTo(pushX,Math.max(20,h*.13));ctx.lineTo(pushX,pP.y-30);ctx.stroke();ctx.setLineDash([]);
+ }
  if(S.phase==='success'){
-   ctx.font='800 20px Inter';ctx.fillStyle='#34d399';ctx.fillText('NICE SHOT! ★',w*.5,h*.16);
+   ctx.font='800 19px Inter';ctx.fillStyle='#34d399';ctx.textAlign='center';ctx.fillText('GREAT CATCH! ★',w*.48,h*.14);
  }
 }
 function drawHandle(x,y,color,label){
- ctx.beginPath();ctx.arc(x,y,18,0,Math.PI*2);ctx.fillStyle=color+'22';ctx.fill();
- ctx.beginPath();ctx.arc(x,y,9,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();ctx.strokeStyle='#f8fafc';ctx.lineWidth=2;ctx.stroke();
+ ctx.beginPath();ctx.arc(x,y,20,0,Math.PI*2);ctx.fillStyle=color+'25';ctx.fill();
+ ctx.beginPath();ctx.arc(x,y,10,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();ctx.strokeStyle='#f8fafc';ctx.lineWidth=2;ctx.stroke();
  ctx.fillStyle='#0f172a';ctx.font='800 10px Inter';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(label,x,y+.5);ctx.textBaseline='alphabetic';
 }
-function launch(){
- if(S.phase==='flight')return;
- const g=armsAndPower(),effective=g.turn/S.weight;
- const target=targetX();
- // Tuned arcade physics: arm ratio and load weight set a simple launch-strength band.
- const strength=clamp((effective-.32)*1.55,0,1.25);
- const desired=(target-.58)/.34;
- const reach=strength;
- const fromX=canvas.clientWidth*.80,fromY=canvas.clientHeight*.61-30;
- const toX=canvas.clientWidth*clamp(.80+strength*.16,.81,.98);
- const arc=canvas.clientHeight*(.25+strength*.12);
- const duration=1050;
- S.shots++;S.phase='flight';S.anim={start:performance.now(),duration,fromX,fromY,toX,toY:canvas.clientHeight*.79-8,arc,tilt:-.2};
+function dropWeight(){
+ if(['drop','impact','flight'].includes(S.phase))return;
+ const g=armsAndPower(),w=canvas.clientWidth,h=canvas.clientHeight;
+ const net= g.net;
+ // A falling 3-unit effort weight hits the beam. Its turning effect depends on
+ // its distance from the fulcrum and the resisting load on the opposite arm.
+ const strength=clamp((net+.10)*1.3,.12,1.35);
+ const maxAngle=.12+strength*.19;
+ const ballX0=w*beamRight()-ballRadius()*.4;
+ const ballY0=beamBase()-ballRadius()-5;
+ const vx=240+strength*90;
+ const vy=-(115+strength*72);
+ const gravity=520;
+ const flightTime=(wallX()-ballX0-14)/vx;
+ const predictedY=ballY0+vy*flightTime+.5*gravity*flightTime*flightTime;
+ const hit=Math.abs(predictedY-targetY())<Math.max(20,h*.075);
+ S.shots++;S.phase='drop';
+ S.anim={start:performance.now(),dropDuration:480,dropFromY:h*.13,impactAt:.48, maxAngle,ballX0,ballY0,vx,vy,gravity,ballStart:performance.now()+480+440};
  updateControls();
- const started=S.anim.start;
- function frame(now){
-   if(S.phase!=='flight'||!S.anim||S.anim.start!==started)return;
-   const t=clamp((now-started)/duration,0,1);
-   draw();
-   if(t<1){requestAnimationFrame(frame);return}
-   const hit=Math.abs((toX/canvas.clientWidth)-target)<.075 && strength>.22;
-   S.phase=hit?'success':'miss';S.anim=null;
-   if(hit){
-     const stars=strength>.8?3:strength>.5?2:1;
-     S.stars=Math.max(S.stars,stars);S.score+=stars*100;
-     $('result-read').textContent='Hit!';
-     showToast(['','Great shot! You earned 1 star!','Brilliant! 2 stars!','Bullseye! 3 stars!'][stars]);
-     $('learning-tip').textContent='Great work! Notice how the push point, pivot position and ball weight changed your launch.';
-   }else{
-     $('result-read').textContent='Miss';
-     showToast(strength<.25?'Not enough turning power. Try a longer push arm!':'So close! Change the pivot or push point and try again.');
+ const token=S.anim.start;
+ function tick(now){
+   if(!S.anim||S.anim.start!==token)return;
+   const elapsed=(now-token)/1000;
+   if(elapsed<.48){S.phase='drop';}
+   else if(elapsed<.48+.55){S.phase='impact';}
+   else {S.phase='flight';}
+   if(elapsed>=.48+.55 && !S.anim.released){
+     S.anim.released=true;S.anim.ballStart=now;
+     // Start the ball at the raised end of the seesaw.
+     const theta=-S.anim.maxAngle,pivot=w*S.pivot/100;
+     const x=pivot+(w*beamRight()-pivot)*Math.cos(theta);
+     const y=beamBase()+(w*beamRight()-pivot)*Math.sin(theta);
+     S.anim.ballX0=x-2;S.anim.ballY0=y-ballRadius()-13;
    }
-   updateControls();draw();
+   if(S.phase==='flight'){
+     const ballT=(now-S.anim.ballStart)/1000;
+     const bx=S.anim.ballX0+S.anim.vx*ballT;
+     if(bx>=wallX()-24){
+       const by=S.anim.ballY0+S.anim.vy*ballT+.5*S.anim.gravity*ballT*ballT;
+       const landed=Math.abs(by-targetY())<22;
+       S.phase=landed?'success':'miss';S.anim=null;
+       if(landed){
+         const stars=strength>1?3:strength>.58?2:1;
+         S.stars=Math.max(S.stars,stars);S.score+=stars*100;
+         $('learning-tip').textContent='You did it! The falling weight created a turning effect around the fulcrum and lifted the load.';
+         showToast(stars===3?'Perfect catch! 3 stars!':stars===2?'Great catch! 2 stars!':'Nice catch! 1 star!');
+       }else{
+         $('learning-tip').textContent=net<0?'The load was too heavy for this setup. Try shortening the load arm or moving the drop point farther from the pivot.':'The ball missed the basket. Change the drop point or the pivot and try again.';
+         showToast('Missed the wall basket. Adjust your lever and try again!');
+       }
+       updateControls();draw();return;
+     }
+   }
+   updateControls();draw();requestAnimationFrame(tick);
  }
- requestAnimationFrame(frame);
+ requestAnimationFrame(tick);
 }
 function nextLevel(){
  if(S.phase!=='success'||S.mode!=='challenge')return;
- if(S.level>=levels.length-1){
-   showToast('You completed the Seesaw Launcher challenge! 🎉');return;
- }
- S.level++;S.phase='ready';S.anim=null;syncMissionDefaults();showToast('New challenge! You can do it!');
+ if(S.level>=levels.length-1){showToast('You completed the Seesaw Launcher challenge! 🎉');return;}
+ S.level++;S.phase='ready';S.anim=null;syncMissionDefaults();showToast('New challenge! Try the new basket height.');
 }
 function reset(){
  S.level=0;S.score=0;S.stars=0;S.shots=0;S.phase='ready';S.anim=null;
- if(S.mode==='free'){S.pivot=50;S.push=12;S.weight=1}
- else syncMissionDefaults();
+ if(S.mode==='free'){S.pivot=50;S.push=12;S.weight=1;}else syncMissionDefaults();
  updateControls();draw();
 }
-function pointerPos(e){const r=canvas.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}}
-function handlePointerDown(e){
- if(S.phase==='flight')return;
+function pointerPos(e){const r=canvas.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top};}
+function pointerDown(e){
+ if(S.phase!=='ready'&&S.phase!=='miss'&&S.phase!=='success')return;
  const p=pointerPos(e),w=canvas.clientWidth,h=canvas.clientHeight;
- const px=w*S.pivot/100,ex=w*S.push/100,yy=h*.61;
- const dF=Math.hypot(p.x-px,p.y-yy),dP=Math.hypot(p.x-ex,p.y-yy);
- if(dF<52||dP<52){S.drag=dF<dP?'pivot':'push';canvas.setPointerCapture(e.pointerId);e.preventDefault()}
+ const px=w*S.pivot/100,ex=w*S.push/100,yy=beamBase();
+ const dF=Math.hypot(p.x-px,p.y-yy),dP=Math.hypot(p.x-ex,p.y-(yy-25));
+ if(dF<52||dP<55){S.drag=dF<dP?'pivot':'push';canvas.setPointerCapture(e.pointerId);e.preventDefault();}
 }
-function handlePointerMove(e){
+function pointerMove(e){
  if(!S.drag)return;
  const p=pointerPos(e),w=canvas.clientWidth;
- if(S.drag==='pivot')S.pivot=Math.round(clamp(p.x/w*100,25,75));
- else S.push=Math.round(clamp(p.x/w*100,5,Math.min(45,S.pivot-8)));
+ if(S.drag==='pivot'){
+   S.pivot=Math.round(clamp(p.x/w*100,25,58));
+   S.push=Math.min(S.push,S.pivot-8);
+ }else S.push=Math.round(clamp(p.x/w*100,5,Math.min(22,S.pivot-8)));
  $('pivot').value=S.pivot;$('push').value=S.push;updateControls();draw();
 }
-function handlePointerUp(){S.drag=null}
-$('pivot').addEventListener('input',e=>{S.pivot=Number(e.target.value);S.push=Math.min(S.push,S.pivot-8);$('push').value=S.push;updateControls();draw()});
-$('push').addEventListener('input',e=>{S.push=Math.min(Number(e.target.value),S.pivot-8);e.target.value=S.push;updateControls();draw()});
-$('ball-weight').addEventListener('input',e=>{S.weight=Number(e.target.value);updateControls();draw()});
-$('launch').addEventListener('click',launch);
+function pointerUp(){S.drag=null;}
+$('pivot').addEventListener('input',e=>{S.pivot=Number(e.target.value);S.push=Math.min(S.push,S.pivot-8);$('push').value=S.push;updateControls();draw();});
+$('push').addEventListener('input',e=>{S.push=Math.min(Number(e.target.value),S.pivot-8);e.target.value=S.push;updateControls();draw();});
+$('ball-weight').addEventListener('input',e=>{S.weight=Number(e.target.value);updateControls();draw();});
+$('launch').addEventListener('click',dropWeight);
 $('next').addEventListener('click',nextLevel);
 $('reset').addEventListener('click',reset);
 document.querySelectorAll('.mode-tab').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.mode)));
-canvas.addEventListener('pointerdown',handlePointerDown);
-canvas.addEventListener('pointermove',handlePointerMove);
-canvas.addEventListener('pointerup',handlePointerUp);
-canvas.addEventListener('pointercancel',handlePointerUp);
+canvas.addEventListener('pointerdown',pointerDown);
+canvas.addEventListener('pointermove',pointerMove);
+canvas.addEventListener('pointerup',pointerUp);
+canvas.addEventListener('pointercancel',pointerUp);
 window.addEventListener('resize',resize);
 if('ResizeObserver'in window)new ResizeObserver(resize).observe($('game-stage'));
 $('next').style.display='block';
